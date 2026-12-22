@@ -164,7 +164,7 @@
 
   function saveState() {
     if (!state) return false;
-    return writeLocal(Core.STORAGE_KEY, JSON.stringify(state));
+    return writeLocal(Core.STORAGE_KEY, JSON.stringify(Core.pruneHistory(state)));
   }
 
   function loadState() {

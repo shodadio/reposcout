@@ -8,6 +8,7 @@
 
   var VERSION = 6;
   var STORAGE_KEY = 'repodigest_v6';
+  var LOCAL_HISTORY_DAYS = 45;
   var LEGACY_KEYS = ['repodigest_v5', 'repodigest_v4', 'repodigest_v3', 'repodigest_v2', 'repodigest_v1', 'repodigest'];
   var DEFAULT_TITLE = 'Daily GitHub Repo Roundup';
   var TIER_ORDER = ['try-today', 'wait-for-tinkering', 'intellectually-interesting', 'impractical'];
@@ -59,6 +60,12 @@
   function todayISO() {
     var d = new Date();
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function shiftDate(iso, days) {
+    var date = new Date(iso + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.getUTCFullYear() + '-' + pad(date.getUTCMonth() + 1) + '-' + pad(date.getUTCDate());
   }
 
   function normalizeDate(value) {
@@ -509,6 +516,27 @@
     };
   }
 
+  /* Return a copy without untouched editions older than 45 days.
+     Liked, saved, archived, and noted repos stay so local pruning never drops user work. */
+  function pruneHistory(state) {
+    var digests = state.digests || [];
+    var repos = state.repos || [];
+    var videos = state.videos || [];
+    var newest = digests.concat(repos, videos).map(function (item) { return item.date; }).sort().pop();
+    if (!newest) return state;
+    var cutoff = shiftDate(newest, -(LOCAL_HISTORY_DAYS - 1));
+    function recent(item) { return item.date >= cutoff; }
+    var keptRepos = repos.filter(function (repo) {
+      return recent(repo) || repo.liked || repo.saved || repo.archived || (repo.note && repo.note.trim());
+    });
+    var keptDates = new Set(keptRepos.map(function (repo) { return repo.date; }));
+    return Object.assign({}, state, {
+      digests: digests.filter(function (digest) { return recent(digest) || keptDates.has(digest.date); }),
+      repos: keptRepos,
+      videos: videos.filter(recent)
+    });
+  }
+
   function stripMarkdown(value) {
     return text(value)
       .replace(/\*\*|__|~~/g, '')
@@ -720,6 +748,7 @@
     emptyCatalog: emptyCatalog,
     mergeCatalogs: mergeCatalogs,
     makeBackup: makeBackup,
+    pruneHistory: pruneHistory,
     parseMarkdownDigest: parseMarkdownDigest,
     markdownExample: markdownExample,
     jsonExample: jsonExample

@@ -30,8 +30,9 @@ const server = http.createServer((req, res) => {
 
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const filePath = path.resolve(ROOT, relative);
+  const isHidden = relative.split(/[\\/]/).some((segment) => segment.startsWith('.'));
 
-  if (!filePath.startsWith(ROOT + path.sep) && filePath !== path.join(ROOT, 'index.html')) {
+  if (isHidden || (!filePath.startsWith(ROOT + path.sep) && filePath !== path.join(ROOT, 'index.html'))) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
