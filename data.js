@@ -28,7 +28,7 @@
 
   root.REPODIGEST_SEED = {
     version: 6,
-    liveFeedUrl: 'https://raw.githubusercontent.com/shodadio/repodigest/main/feed/latest.json',
+    liveFeedUrl: 'https://raw.githubusercontent.com/shodadio/reposcout/main/feed/latest.json',
     theme: 'light',
     lastSyncedAt: null,
     ui: { roundupsOpen: true },

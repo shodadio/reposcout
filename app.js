@@ -44,6 +44,7 @@
   var toastSeq = 0;
   var storageWarned = false;
   var FEED_DISCONNECTED_KEY = Core.STORAGE_KEY + '_feed_disconnected';
+  var LEGACY_FEED_URL = 'https://raw.githubusercontent.com/shodadio/repodigest/main/feed/latest.json';
 
   var ICONS = {
     feed: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/>',
@@ -186,7 +187,7 @@
       }
     }
     if (!saved) return Core.createSeedState(SEED);
-    if (!saved.liveFeedUrl && SEED.liveFeedUrl && readLocal(FEED_DISCONNECTED_KEY) !== '1') {
+    if (SEED.liveFeedUrl && (saved.liveFeedUrl === LEGACY_FEED_URL || (!saved.liveFeedUrl && readLocal(FEED_DISCONNECTED_KEY) !== '1'))) {
       saved.liveFeedUrl = SEED.liveFeedUrl;
     }
     return saved;
