@@ -1,4 +1,4 @@
-/* RepoDigest starter catalog. Replace or extend it with a live feed in Import / Feed. */
+/* RepoDigest starter catalog and default live feed. */
 (function (root) {
   'use strict';
 
@@ -28,7 +28,7 @@
 
   root.REPODIGEST_SEED = {
     version: 6,
-    liveFeedUrl: '',
+    liveFeedUrl: 'https://raw.githubusercontent.com/shodadio/repodigest/main/feed/latest.json',
     theme: 'light',
     lastSyncedAt: null,
     ui: { roundupsOpen: true },

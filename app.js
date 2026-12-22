@@ -43,6 +43,7 @@
   var toastTimer = null;
   var toastSeq = 0;
   var storageWarned = false;
+  var FEED_DISCONNECTED_KEY = Core.STORAGE_KEY + '_feed_disconnected';
 
   var ICONS = {
     feed: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/>',
@@ -173,19 +174,22 @@
     }
 
     var raw = readLocal(Core.STORAGE_KEY);
+    var saved = null;
     if (raw) {
-      var current = readAndNormalize(raw);
-      if (current) return current;
-      writeLocal(Core.STORAGE_KEY + '_damaged_' + Date.now(), raw);
+      saved = readAndNormalize(raw);
+      if (!saved) writeLocal(Core.STORAGE_KEY + '_damaged_' + Date.now(), raw);
     }
-
-    for (var i = 0; i < Core.LEGACY_KEYS.length; i += 1) {
-      var legacyRaw = readLocal(Core.LEGACY_KEYS[i]);
-      if (!legacyRaw) continue;
-      var legacy = readAndNormalize(legacyRaw);
-      if (legacy) return legacy;
+    if (!saved) {
+      for (var i = 0; i < Core.LEGACY_KEYS.length; i += 1) {
+        saved = readAndNormalize(readLocal(Core.LEGACY_KEYS[i]));
+        if (saved) break;
+      }
     }
-    return Core.createSeedState(SEED);
+    if (!saved) return Core.createSeedState(SEED);
+    if (!saved.liveFeedUrl && SEED.liveFeedUrl && readLocal(FEED_DISCONNECTED_KEY) !== '1') {
+      saved.liveFeedUrl = SEED.liveFeedUrl;
+    }
+    return saved;
   }
 
   function applyTheme() {
@@ -477,13 +481,15 @@
     ui.selectedDate = latestDate() || 'all';
     ensureSelectedDate();
     syncError = '';
-    syncStatus = state.liveFeedUrl ? (state.lastSyncedAt ? 'synced' : 'offline') : 'builtin';
+    syncStatus = state.liveFeedUrl ? 'syncing' : 'builtin';
+    if (!state.liveFeedUrl) writeLocal(FEED_DISCONNECTED_KEY, '1');
     saveState();
     applyTheme();
     renderShell();
     renderMain();
     window.scrollTo(0, 0);
     showToast('Backup restored. Your dashboard is back.');
+    if (state.liveFeedUrl) syncFeed({ auto: true });
   }
 
   function exportBackup() {
@@ -650,6 +656,7 @@
 
   function disconnectFeed() {
     cancelActiveSync();
+    writeLocal(FEED_DISCONNECTED_KEY, '1');
     state.liveFeedUrl = '';
     state.lastSyncedAt = null;
     syncStatus = 'builtin';
@@ -1328,7 +1335,13 @@
     if (action === 'toggle-theme') { toggleTheme(); return; }
     if (action === 'sync-now') { syncFeed({ manual: true }); return; }
     if (action === 'toggle-roundups') { toggleRoundups(); return; }
-    if (action === 'set-tier') { ui.tier = el.getAttribute('data-tier') || 'all'; updateFeedResults(); return; }
+    if (action === 'set-tier') {
+      ui.tier = el.getAttribute('data-tier') || 'all';
+      updateFeedResults();
+      var pill = document.querySelector('[data-action="set-tier"][data-tier="' + ui.tier + '"]');
+      if (pill) pill.focus({ preventScroll: true });
+      return;
+    }
 
     if (action === 'clear-search') {
       ui.query = '';
