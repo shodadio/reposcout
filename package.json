@@ -5,6 +5,7 @@
   "description": "A zero-backend daily briefing for GitHub repos and YouTube roundups.",
   "scripts": {
     "start": "node server.js",
-    "digest": "node scripts/generate-digest.mjs"
+    "digest": "node scripts/generate-digest.mjs",
+    "test": "node --test"
   }
 }

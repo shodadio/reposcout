@@ -46,23 +46,25 @@ const NOISE_TOPICS = new Set([
   'system-prompts', 'dotfiles'
 ]);
 
-/* Problem copy is chosen from the description, not from broad topic tags.
-   Fall back to a neutral line when the description does not make the job clear. */
+/* Problem copy uses the description first, then repo topics as a fallback.
+   Fall back to a neutral line when neither makes the job clear. */
 const SUBJECT_RULES = [
   ['notes', /\b(?:notes?|note taking|markdown|bookmarks?|read it later|to do|tasks?|writing|rss)\b/],
   ['files', /\b(?:pdf|file|download|document|ocr|backup|archive|zip|compress)\b/],
+  ['music', /\b(?:music|spotify|playlists?|songs?|lyrics?|audio player)\b/],
   ['media', /\b(?:photo|video edit|image edit|audio|music|podcast|screen record|streaming|media player)\b/],
   ['design', /\b(?:design|diagram|whiteboard|slides?|presentation|drawing|sketch)\b/],
   ['automation', /\b(?:automation|workflow|automat\w*|bots?|cron|scheduler|n8n)\b/],
   ['security', /\b(?:security|privacy|password|encrypt\w*|vpn|firewall|pentest|penetration test\w*|vulnerab\w*)\b/],
-  ['code', /\b(?:programming language|compiler|developer|debug\w*|ide|cli|sdk|runtime|syntax|code editor)\b/],
-  ['data', /\b(?:database|sql|analytics|dashboard|data|spreadsheet|csv|scrap\w*)\b/],
-  ['ai', SIGNAL.ai]
+  ['ai', SIGNAL.ai],
+  ['code', /\b(?:programming language|compiler|developer|debug\w*|ide|sdk|runtime|syntax|code editor)\b/],
+  ['data', /\b(?:database|sql|analytics|dashboard|data|spreadsheet|csv|scrap\w*)\b/]
 ];
 
 const PROBLEM_COPY = {
   notes: 'Keeping notes, links, and written material useful without fighting a bloated workspace.',
   files: 'Handling everyday file chores without an account, an upload limit, or an ad-filled website.',
+  music: 'Playing and organizing music without a bloated player or a locked-down library.',
   media: 'Working with video, audio, or images without a heavy editor or a paid cloud subscription.',
   design: 'Turning a rough idea into something visual without opening a heavy design suite.',
   automation: 'Repeating the same small steps between apps and wanting a dependable way to hand them off.',
@@ -158,10 +160,20 @@ function isMostlyEnglish(value) {
   return latin.length / letters.length >= 0.98;
 }
 
+function normalizeBranch(value) {
+  const branch = String(value || '').trim();
+  if (!/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(branch) || branch.includes('..')) return 'main';
+  return branch;
+}
+
 function subjectFor(candidate) {
-  const description = candidate.description.toLowerCase();
-  for (const [subject, pattern] of SUBJECT_RULES) {
-    if (pattern.test(description)) return subject;
+  const sources = [candidate.description, candidate.topics.join(' ')].map(function (value) {
+    return value.toLowerCase().replace(/-/g, ' ');
+  });
+  for (const source of sources) {
+    for (const [subject, pattern] of SUBJECT_RULES) {
+      if (pattern.test(source)) return subject;
+    }
   }
   return candidate.ai ? 'ai' : 'other';
 }
@@ -188,6 +200,7 @@ export function normalizeCandidate(item, digestDate) {
 
   const language = typeof item.language === 'string' ? item.language.trim() : '';
   const homepage = safeHomepage(item.homepage);
+  const defaultBranch = normalizeBranch(item.default_branch);
   const stars = Number.isFinite(Number(item.stargazers_count)) ? Math.max(0, Number(item.stargazers_count)) : 0;
   if (stars < 20) return null;
 
@@ -228,6 +241,7 @@ export function normalizeCandidate(item, digestDate) {
     topics: topics,
     language: language,
     homepage: homepage,
+    defaultBranch: defaultBranch,
     stars: stars,
     ageDays: ageDays,
     tier: tier,
@@ -311,7 +325,7 @@ export function buildRepoEntry(candidate, digestDate) {
     github_url: base,
     readme_url: base + '#readme',
     download_url: base + '/releases/latest',
-    zip_url: base + '/archive/refs/heads/main.zip',
+    zip_url: base + '/archive/refs/heads/' + (candidate.defaultBranch || 'main') + '.zip',
     source_video_url: ''
   };
 }
@@ -439,7 +453,7 @@ async function readHistory(file) {
   return featured;
 }
 
-function recentExcluded(featured, digestDate) {
+export function recentExcluded(featured, digestDate) {
   const cutoff = shiftDate(digestDate, -HISTORY_DAYS);
   const excluded = new Set();
   for (const [name, date] of Object.entries(featured)) {
@@ -448,7 +462,7 @@ function recentExcluded(featured, digestDate) {
   return excluded;
 }
 
-function nextHistory(featured, selected, digestDate) {
+export function nextHistory(featured, selected, digestDate) {
   const keepAfter = shiftDate(digestDate, -KEEP_HISTORY_DAYS);
   const next = {};
   for (const [name, date] of Object.entries(featured)) {

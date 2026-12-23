@@ -16,6 +16,15 @@ const TYPES = {
   '.png': 'image/png',
   '.ico': 'image/x-icon'
 };
+const APP_FILES = new Set([
+  'index.html',
+  'styles.css',
+  'app.js',
+  'core.js',
+  'data.js',
+  'feed/latest.json',
+  'feed/history.json'
+]);
 
 const server = http.createServer((req, res) => {
   let pathname;
@@ -29,14 +38,17 @@ const server = http.createServer((req, res) => {
   }
 
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-  const filePath = path.resolve(ROOT, relative);
-  const isHidden = relative.split(/[\\/]/).some((segment) => segment.startsWith('.'));
-
-  if (isHidden || (!filePath.startsWith(ROOT + path.sep) && filePath !== path.join(ROOT, 'index.html'))) {
+  if (relative.split(/[\\/]/).some((segment) => segment.startsWith('.'))) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;
   }
+  if (!APP_FILES.has(relative)) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not found');
+    return;
+  }
+  const filePath = path.join(ROOT, relative);
 
   fs.stat(filePath, (statErr, stat) => {
     if (statErr || !stat.isFile()) {
@@ -56,6 +68,10 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`RepoDigest preview: http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`RepoDigest preview: http://localhost:${PORT}`);
+  });
+}
+
+module.exports = server;

@@ -9,6 +9,7 @@
   var VERSION = 6;
   var STORAGE_KEY = 'repodigest_v6';
   var LOCAL_HISTORY_DAYS = 45;
+  var LEGACY_FEED_URL = 'https://raw.githubusercontent.com/shodadio/repodigest/main/feed/latest.json';
   var LEGACY_KEYS = ['repodigest_v5', 'repodigest_v4', 'repodigest_v3', 'repodigest_v2', 'repodigest_v1', 'repodigest'];
   var DEFAULT_TITLE = 'Daily GitHub Repo Roundup';
   var TIER_ORDER = ['try-today', 'wait-for-tinkering', 'intellectually-interesting', 'impractical'];
@@ -115,7 +116,16 @@
   }
 
   function isValidRepoName(name) {
-    return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(text(name));
+    var parts = text(name).split('/');
+    return parts.length === 2 && parts.every(function (part) {
+      return /^[A-Za-z0-9_.-]+$/.test(part) && part.charAt(part.length - 1) !== '.';
+    });
+  }
+
+  function normalizeBranch(value) {
+    var branch = cleanText(value);
+    if (!/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(branch) || branch.indexOf('..') !== -1) return 'main';
+    return branch;
   }
 
   function hashString(value) {
@@ -156,6 +166,10 @@
     }
   }
 
+  function migrateFeedUrl(value, defaultUrl) {
+    return defaultUrl && value === LEGACY_FEED_URL ? defaultUrl : value;
+  }
+
   function normalizeChannel(value) {
     var channel = cleanText(value);
     if (!channel) return '';
@@ -188,8 +202,9 @@
     var github = safeHttpUrl(raw.github_url || raw.html_url || raw.repo_url || '') || githubBase;
     var githubRoot = github.replace(/[?#].*$/, '').replace(/\/+$/, '');
     var readme = safeHttpUrl(raw.readme_url || '') || (github ? githubRoot + '#readme' : '');
+    var branch = normalizeBranch(raw.default_branch || '');
     var download = safeHttpUrl(raw.download_url || '') || (github ? githubRoot + '/releases/latest' : '');
-    var zip = safeHttpUrl(raw.zip_url || '') || (github ? githubRoot + '/archive/refs/heads/main.zip' : '');
+    var zip = safeHttpUrl(raw.zip_url || '') || (github ? githubRoot + '/archive/refs/heads/' + branch + '.zip' : '');
     var sourceVideo = safeHttpUrl(raw.source_video_url || raw.source_video || '') || '';
 
     return {
@@ -256,6 +271,12 @@
     return { digests: merged.digests, repos: merged.repos, videos: merged.videos };
   }
 
+  function differs(before, after) {
+    return Object.keys(before).concat(Object.keys(after)).some(function (key) {
+      return before[key] !== after[key];
+    });
+  }
+
   /* Merge a feed into current data. Existing triage fields always survive an update. */
   function mergeCatalogs(base, incoming) {
     base = base || emptyCatalog();
@@ -300,11 +321,10 @@
           archived: existing.archived === true,
           note: existing.note || ''
         });
-        if (!merged.install_note && existing.install_note) merged.install_note = existing.install_note;
+        if (differs(existing, merged)) counts.updated.repos += 1;
         repos[index] = merged;
         repoIdIndex.set(merged.id, index);
         repoKeyIndex.set(repoKey(merged), index);
-        counts.updated.repos += 1;
       } else {
         repos.push(repo);
         repoIdIndex.set(repo.id, repos.length - 1);
@@ -320,13 +340,14 @@
       if (videoIndex.has(key)) {
         var index = videoIndex.get(key);
         var existing = videos[index];
-        videos[index] = Object.assign({}, existing, {
+        var mergedVideo = Object.assign({}, existing, {
           title: video.title || existing.title,
           channel: video.channel || existing.channel,
           url: video.url,
           date: video.date
         });
-        counts.updated.videos += 1;
+        if (differs(existing, mergedVideo)) counts.updated.videos += 1;
+        videos[index] = mergedVideo;
       } else {
         videos.push(video);
         videoIndex.set(key, videos.length - 1);
@@ -522,7 +543,9 @@
     var digests = state.digests || [];
     var repos = state.repos || [];
     var videos = state.videos || [];
-    var newest = digests.concat(repos, videos).map(function (item) { return item.date; }).sort().pop();
+    var today = todayISO();
+    var newest = digests.concat(repos, videos).map(function (item) { return item.date; })
+      .filter(function (date) { return date <= today; }).sort().pop();
     if (!newest) return state;
     var cutoff = shiftDate(newest, -(LOCAL_HISTORY_DAYS - 1));
     function recent(item) { return item.date >= cutoff; }
@@ -734,6 +757,7 @@
     normalizeTier: normalizeTier,
     normalizeEase: normalizeEase,
     normalizeFeedUrl: normalizeFeedUrl,
+    migrateFeedUrl: migrateFeedUrl,
     cleanRepoName: cleanRepoName,
     isValidRepoName: isValidRepoName,
     safeHttpUrl: safeHttpUrl,
