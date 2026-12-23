@@ -9,18 +9,24 @@
     return;
   }
 
-  var TIER_ORDER = Core.TIER_ORDER;
-  var TIERS = Core.TIERS;
+  var TIER_ORDER = Core.TIER_ORDER.slice();
+  var TIERS = {};
+  Core.TIER_ORDER.forEach(function (key) {
+    TIERS[key] = { label: Core.TIERS[key].label, description: Core.TIERS[key].description };
+  });
   var TABS = [
     { key: 'feed', label: 'Daily Feed', short: 'Feed', icon: 'feed' },
+    { key: 'weekly', label: 'Weekly', short: 'Weekly', icon: 'calendar' },
+    { key: 'notes', label: 'Notes', short: 'Notes', icon: 'note' },
     { key: 'liked', label: 'Liked', short: 'Liked', icon: 'heart' },
     { key: 'saved', label: 'Saved', short: 'Saved', icon: 'bookmark' },
     { key: 'archived', label: 'Archived', short: 'Archived', icon: 'archive' },
     { key: 'videos', label: 'Videos', short: 'Videos', icon: 'video' },
-    { key: 'import', label: 'Import / Feed', short: 'Import', icon: 'plus' }
+    { key: 'import', label: 'Import / Feed', short: 'Import', icon: 'plus' },
+    { key: 'settings', label: 'Settings', short: 'Settings', icon: 'gear' }
   ];
   var PAGE_TITLES = {
-    feed: 'Daily Feed', liked: 'Liked', saved: 'Saved', archived: 'Archived', videos: 'Videos', import: 'Import / Feed'
+    feed: 'Daily Feed', weekly: 'Weekly', notes: 'Notes', liked: 'Liked', saved: 'Saved', archived: 'Archived', videos: 'Videos', import: 'Import / Feed', settings: 'Settings'
   };
 
   var state = null;
@@ -28,8 +34,11 @@
     tab: 'feed',
     selectedDate: null,
     tier: 'all',
+    sort: 'newest',
     query: '',
     openNotes: new Set(),
+    weeklyTier: 'all',
+    triageQueries: { liked: '', saved: '', archived: '' },
     pasteFormat: 'json',
     pasteText: '',
     pasteNotice: null,
@@ -57,6 +66,7 @@
     sync: '<path d="M3 12a9 9 0 0 1 9-9 9.8 9.8 0 0 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.8 9.8 0 0 1-6.7-2.7L3 16"/><path d="M8 16H3v5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+    auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
     external: '<path d="M7 17 17 7M8 7h9v9"/>',
@@ -65,6 +75,10 @@
     file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 13h8M8 17h5"/>',
     zip: '<path d="M5 4h14v16H5z"/><path d="M10 4v2h4v2h-4v2h4v2h-4v2h4v2h-4"/>',
     note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    sort: '<path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/>',
+    pin: '<path d="M12 17v5"/><path d="M9 11V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6l2 3v1H7v-1z"/>',
+    gear: '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     check: '<path d="m5 12 4.5 4.5L19 7"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -162,8 +176,36 @@
     }
   }
 
+  function syncCategories() {
+    var list = Core.normalizeCategories(state && state.categories);
+    TIER_ORDER.length = 0;
+    Object.keys(TIERS).forEach(function (key) { delete TIERS[key]; });
+    list.forEach(function (cat) {
+      TIER_ORDER.push(cat.key);
+      TIERS[cat.key] = { label: cat.label, description: cat.description || '' };
+    });
+  }
+
+  function saveUiPrefs() {
+    state.ui = state.ui || {};
+    state.ui.tab = ui.tab;
+    state.ui.date = ui.selectedDate === 'all' ? 'all' : (Core.normalizeDate(ui.selectedDate) || 'all');
+    state.ui.tier = ui.tier;
+    state.ui.sortBy = ui.sort;
+  }
+
+  function restoreUiPrefs() {
+    var saved = state.ui || {};
+    ui.tab = saved.tab && PAGE_TITLES[saved.tab] ? saved.tab : 'feed';
+    ui.tier = saved.tier === 'all' || TIER_ORDER.indexOf(saved.tier) !== -1 ? saved.tier : 'all';
+    ui.sort = Core.SORTS.indexOf(saved.sortBy) !== -1 ? saved.sortBy : 'newest';
+    ui.selectedDate = saved.date === 'all' ? 'all' : (Core.normalizeDate(saved.date || '') || 'all');
+  }
+
   function saveState() {
     if (!state) return false;
+    syncCategories();
+    saveUiPrefs();
     return writeLocal(Core.STORAGE_KEY, JSON.stringify(Core.pruneHistory(state)));
   }
 
@@ -193,8 +235,24 @@
     return saved;
   }
 
+  function themePreference() {
+    if (state.theme === 'dark') return 'dark';
+    if (state.theme === 'auto') return 'auto';
+    return 'light';
+  }
+
+  function systemPrefersDark() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function resolveTheme() {
+    var preference = themePreference();
+    if (preference === 'auto') return systemPrefersDark() ? 'dark' : 'light';
+    return preference;
+  }
+
   function applyTheme() {
-    var theme = state.theme === 'dark' ? 'dark' : 'light';
+    var theme = resolveTheme();
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.style.colorScheme = theme;
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -203,18 +261,24 @@
   }
 
   function updateThemeButtons() {
-    var next = state.theme === 'dark' ? 'light' : 'dark';
-    var buttons = document.querySelectorAll('[data-action="toggle-theme"]');
-    for (var i = 0; i < buttons.length; i += 1) {
-      buttons[i].setAttribute('aria-label', 'Switch to ' + next + ' theme');
-      buttons[i].setAttribute('title', 'Switch to ' + next + ' theme');
+    var preference = themePreference();
+    var options = document.querySelectorAll('[data-action="set-theme"]');
+    for (var i = 0; i < options.length; i += 1) {
+      var active = options[i].getAttribute('data-theme') === preference;
+      options[i].classList.toggle('is-active', active);
+      options[i].setAttribute('aria-pressed', String(active));
     }
   }
 
-  function toggleTheme() {
-    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  function setTheme(theme) {
+    if (theme !== 'light' && theme !== 'dark' && theme !== 'auto') return;
+    state.theme = theme;
     applyTheme();
     saveState();
+  }
+
+  function onSystemThemeChange() {
+    if (themePreference() === 'auto') applyTheme();
   }
 
   /* ---------- Catalog helpers ---------- */
@@ -278,6 +342,51 @@
     return list.map(function (repo, index) { return { repo: repo, index: index }; }).sort(function (a, b) {
       return b.repo.date.localeCompare(a.repo.date) || a.index - b.index;
     }).map(function (row) { return row.repo; });
+  }
+
+  var SORT_LABELS = {
+    'newest': 'Newest date',
+    'easy-first': 'Install ease: Easy first',
+    'hard-first': 'Install ease: Hard first'
+  };
+
+  function easeRank(repo) {
+    var index = Core.EASES.indexOf(repo.install_ease);
+    return index === -1 ? Core.EASES.length : index;
+  }
+
+  function sortFeedRepos(list) {
+    var ordered;
+    if (ui.sort === 'easy-first' || ui.sort === 'hard-first') {
+      var known = Core.EASES.length;
+      var easyFirst = ui.sort === 'easy-first';
+      ordered = list.map(function (repo, index) { return { repo: repo, index: index }; }).sort(function (a, b) {
+        var rankA = easeRank(a.repo);
+        var rankB = easeRank(b.repo);
+        if (rankA !== rankB) {
+          if (rankA === known) return 1;
+          if (rankB === known) return -1;
+          return easyFirst ? rankA - rankB : rankB - rankA;
+        }
+        return b.repo.date.localeCompare(a.repo.date) || a.index - b.index;
+      }).map(function (row) { return row.repo; });
+    } else {
+      ordered = sortByDateDesc(list);
+    }
+    return ordered.map(function (repo, index) { return { repo: repo, index: index }; }).sort(function (a, b) {
+      return (a.repo.pinned ? 0 : 1) - (b.repo.pinned ? 0 : 1) || a.index - b.index;
+    }).map(function (row) { return row.repo; });
+  }
+
+  function syncSortSelect() {
+    var select = $('sort-select');
+    if (select && select.value !== ui.sort) select.value = ui.sort;
+  }
+
+  function setSort(sort) {
+    ui.sort = Core.SORTS.indexOf(sort) === -1 ? 'newest' : sort;
+    saveState();
+    syncSortSelect();
   }
 
   function findRepo(id) {
@@ -380,11 +489,14 @@
 
   /* ---------- Toasts and modal ---------- */
 
-  function showToast(message, isError) {
+  function showToast(message, isError, action) {
     var root = $('toast-root');
     if (!root) return;
     var seq = ++toastSeq;
-    root.innerHTML = '<div class="toast' + (isError ? ' is-error' : '') + '" role="' + (isError ? 'alert' : 'status') + '"><span class="toast-icon">' + icon(isError ? 'alert' : 'check') + '</span><span>' + esc(message) + '</span></div>';
+    var actionMarkup = action
+      ? '<button type="button" class="toast-action" data-action="' + esc(action.action) + '" data-id="' + esc(action.id) + '">' + esc(action.label) + '</button>'
+      : '';
+    root.innerHTML = '<div class="toast' + (isError ? ' is-error' : '') + (action ? ' has-action' : '') + '" role="' + (isError ? 'alert' : 'status') + '"><span class="toast-icon">' + icon(isError ? 'alert' : 'check') + '</span><span>' + esc(message) + '</span>' + actionMarkup + '</div>';
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(function () {
       if (toastSeq !== seq) return;
@@ -392,7 +504,7 @@
       if (!toast) return;
       toast.classList.add('is-leaving');
       window.setTimeout(function () { if (toastSeq === seq) root.innerHTML = ''; }, 180);
-    }, isError ? 5200 : 3000);
+    }, isError || action ? 5200 : 3000);
   }
 
   function openModal(html) {
@@ -471,8 +583,8 @@
     cancelActiveSync();
     state = backup;
     state.liveFeedUrl = Core.migrateFeedUrl(state.liveFeedUrl, SEED.liveFeedUrl);
-    ui.tab = 'feed';
-    ui.tier = 'all';
+    syncCategories();
+    restoreUiPrefs();
     ui.query = '';
     ui.openNotes = new Set();
     ui.pasteText = '';
@@ -480,7 +592,6 @@
     ui.pasteNotice = null;
     ui.manualNotice = null;
     ui.roundupsOpen = state.ui ? state.ui.roundupsOpen !== false : true;
-    ui.selectedDate = latestDate() || 'all';
     ensureSelectedDate();
     syncError = '';
     syncStatus = state.liveFeedUrl ? 'syncing' : 'builtin';
@@ -506,6 +617,41 @@
     link.remove();
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
     showToast('Backup downloaded.');
+  }
+
+  function notesMarkdown() {
+    var noted = sortByDateDesc(state.repos.filter(function (repo) { return repo.note && repo.note.trim(); }));
+    if (!noted.length) return '';
+    var lines = ['# RepoDigest notes', ''];
+    noted.forEach(function (repo) {
+      lines.push('## ' + repo.name);
+      lines.push('');
+      if (repo.github_url) {
+        lines.push(repo.github_url);
+        lines.push('');
+      }
+      lines.push(repo.note.trim());
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function exportNotes() {
+    var markdown = notesMarkdown();
+    if (!markdown) {
+      showToast('No notes to export yet. Add a note on a card first.');
+      return;
+    }
+    var blob = new Blob([markdown], { type: 'text/markdown' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'repodigest-notes-' + Core.todayISO() + '.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    showToast('Notes downloaded as Markdown.');
   }
 
   /* ---------- Live feed sync ---------- */
@@ -579,7 +725,7 @@
       try { data = await response.json(); } catch (error) { throw new Error('The feed did not return valid JSON.'); }
       if (activeSync !== token || state.liveFeedUrl !== url) return;
 
-      var incoming = Core.normalizeFeed(data);
+      var incoming = Core.normalizeFeed(data, { categories: state.categories });
       if (!incoming.repos.length && !incoming.videos.length) throw new Error('The feed has no repos or videos.');
 
       var latestBefore = latestDate();
@@ -665,7 +811,7 @@
     syncError = '';
     saveState();
     renderShell();
-    if (ui.tab === 'import') renderMain();
+    if (ui.tab === 'import' || ui.tab === 'settings') renderMain();
     showToast('Live feed disconnected. Using built-in digests.');
   }
 
@@ -817,6 +963,7 @@
     var liked = repo.liked === true;
     var saved = repo.saved === true;
     var archived = repo.archived === true;
+    var pinned = repo.pinned === true;
     var note = typeof repo.note === 'string' ? repo.note : '';
     var hasNote = note.trim().length > 0;
     var noteOpen = ui.openNotes.has(repo.id);
@@ -845,7 +992,9 @@
       '<div class="repo-title-group"><h4 class="repo-name" id="repo-title-' + id + '">' + esc(repo.name) + '</h4>' +
       '<div class="repo-meta"><span class="tier-badge">' + esc(tierDef.label) + '</span>' +
       '<span class="ease-badge ease-' + esc(easeClass) + '" title="Install and run ease: ' + esc(ease) + '"><span class="ease-dot" aria-hidden="true"></span>' + esc(ease) + '</span>' +
-      '<span class="repo-date">' + esc(formatShortDate(repo.date)) + '</span></div></div></div>' +
+      '<span class="repo-date">' + esc(formatShortDate(repo.date)) + '</span>' +
+      (pinned ? '<span class="pin-mark" title="Pinned to the top of its tier" aria-label="Pinned">' + icon('pin') + '</span>' : '') +
+      '</div></div></div>' +
 
       '<div class="repo-body"><div class="copy-grid">' +
       '<div class="copy-block"><div class="copy-label">' + icon('layers') + '<span>Background</span></div><p class="copy-text">' + esc(repo.background) + '</p></div>' +
@@ -860,18 +1009,22 @@
       '<button type="button" class="action-btn' + (saved ? ' is-saved' : '') + '" data-action="save" data-id="' + id + '" aria-pressed="' + saved + '" title="' + (saved ? 'Remove from Saved' : 'Save for later') + '">' + icon('bookmark') + '<span>Save</span></button>' +
       '<button type="button" class="action-btn' + (archived ? ' is-archived' : '') + '" data-action="archive" data-id="' + id + '" title="' + (archived ? 'Restore to Daily Feed' : 'Archive this repo') + '">' + icon(archived ? 'restore' : 'archive') + '<span>' + (archived ? 'Restore' : 'Archive') + '</span></button>' +
       '<button type="button" class="action-btn' + (noteOpen || hasNote ? ' has-note' : '') + '" data-action="toggle-note" data-id="' + id + '" aria-expanded="' + noteOpen + '"' + (noteOpen ? ' aria-controls="note-panel-' + id + '"' : '') + ' title="' + (noteOpen ? 'Hide personal note' : (hasNote ? 'Edit personal note' : 'Add a personal note')) + '">' + icon('note') + '<span>Note</span>' + (hasNote && !noteOpen ? '<span class="note-dot" aria-hidden="true"></span>' : '') + '</button>' +
+      '<button type="button" class="action-btn' + (pinned ? ' is-pinned' : '') + '" data-action="pin" data-id="' + id + '" aria-pressed="' + pinned + '" title="' + (pinned ? 'Unpin this repo' : 'Pin to the top of its tier') + '">' + icon('pin') + '<span>' + (pinned ? 'Unpin' : 'Pin') + '</span></button>' +
+      (repo.github_url ? '<button type="button" class="action-btn" data-action="copy-link" data-id="' + id + '" title="Copy the GitHub link" aria-label="Copy the GitHub link for ' + esc(repo.name) + '">' + icon('copy') + '<span>Copy link</span></button>' : '') +
       '</div>' +
       (noteOpen ? notePanel : noteClosed) + '</article>';
   }
 
-  function tierPillsMarkup(baseRepos) {
+  function tierPillsMarkup(baseRepos, selectedTier, actionName) {
     var counts = countByTier(baseRepos);
+    var selected = selectedTier || ui.tier;
+    var action = actionName || 'set-tier';
     var pills = [{ key: 'all', label: 'All', count: baseRepos.length, tier: '' }].concat(TIER_ORDER.map(function (tier) {
       return { key: tier, label: TIERS[tier].label, count: counts[tier], tier: tier };
     }));
     return pills.map(function (pill) {
-      var active = ui.tier === pill.key;
-      return '<button type="button" class="tier-pill' + (active ? ' is-active' : '') + '" data-action="set-tier" data-tier="' + pill.key + '" aria-pressed="' + active + '">' +
+      var active = selected === pill.key;
+      return '<button type="button" class="tier-pill' + (active ? ' is-active' : '') + '" data-action="' + action + '" data-tier="' + pill.key + '" aria-pressed="' + active + '">' +
         (pill.tier ? '<span class="pill-dot" aria-hidden="true"></span>' : '') +
         '<span>' + esc(pill.label) + '</span><span class="pill-count">' + pill.count + '</span></button>';
     }).join('');
@@ -917,7 +1070,7 @@
 
     var groups = {};
     TIER_ORDER.forEach(function (tier) { groups[tier] = []; });
-    sortByDateDesc(visible).forEach(function (repo) {
+    sortFeedRepos(visible).forEach(function (repo) {
       if (!groups[repo.tier]) groups[repo.tier] = [];
       groups[repo.tier].push(repo);
     });
@@ -946,6 +1099,9 @@
       return '<option value="' + date + '"' + (current === date ? ' selected' : '') + '>' + esc(formatShortDate(date) + ' (' + count + ')') + '</option>';
     }).join('');
     var base = getFilteredBaseRepos();
+    var sortOptions = Core.SORTS.map(function (sort) {
+      return '<option value="' + sort + '"' + (ui.sort === sort ? ' selected' : '') + '>' + esc(SORT_LABELS[sort] || sort) + '</option>';
+    }).join('');
     return '<div class="feed-controls">' +
       '<div class="control-row">' +
       '<label class="date-control" for="date-select"><span class="control-icon" aria-hidden="true">' + icon('calendar') + '</span><span class="sr-only">Digest date</span>' +
@@ -955,6 +1111,8 @@
       '<input id="feed-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search repos, copy, verdicts, notes\u2026" value="' + esc(ui.query) + '">' +
       '<button type="button" class="search-clear" data-action="clear-search" aria-label="Clear search"' + (ui.query ? '' : ' hidden') + '>' + icon('x') + '</button></div></div>' +
       '<div id="tier-pills" class="tier-pills" role="group" aria-label="Filter by tier">' + tierPillsMarkup(base) + '</div>' +
+      '<div class="sort-row"><label class="date-control sort-control" for="sort-select"><span class="control-icon" aria-hidden="true">' + icon('sort') + '</span><span class="sr-only">Sort repos</span>' +
+      '<select id="sort-select" class="control select-control" aria-label="Sort repos">' + sortOptions + '</select></label></div>' +
       '<p id="feed-summary" class="sr-only" aria-live="polite">' + esc(feedSummaryText(base)) + '</p></div>';
   }
 
@@ -969,6 +1127,121 @@
     var summary = $('feed-summary');
     if (summary) summary.textContent = feedSummaryText(base);
     growNoteFields();
+  }
+
+  /* ---------- Edition swipe ---------- */
+
+  var FEED_SWIPE_START = 14;
+  var FEED_SWIPE_MIN = 64;
+  var feedSwipe = null;
+
+  function isNoteFieldFocused() {
+    var active = document.activeElement;
+    if (!active || !active.matches) return false;
+    return active.matches('[data-note-input]');
+  }
+
+  function editionSequence() {
+    return ['all'].concat(getDates());
+  }
+
+  function editionNeighbors() {
+    var seq = editionSequence();
+    var index = seq.indexOf(ui.selectedDate);
+    if (index === -1) index = 0;
+    return {
+      newer: index > 0 ? seq[index - 1] : null,
+      older: index < seq.length - 1 ? seq[index + 1] : null
+    };
+  }
+
+  function editionHintLabel(date, direction) {
+    var name = date === 'all' ? 'All dates' : formatShortDate(date);
+    return (direction === 'older' ? 'Older \u00b7 ' : 'Newer \u00b7 ') + name;
+  }
+
+  function renderEditionHints() {
+    var near = editionNeighbors();
+    if (!near.newer && !near.older) return '';
+    var newer = near.newer ? '<span class="edition-hint is-newer">' + icon('chevron', 'icon-small') + '<span>' + esc(editionHintLabel(near.newer, 'newer')) + '</span></span>' : '';
+    var older = near.older ? '<span class="edition-hint is-older"><span>' + esc(editionHintLabel(near.older, 'older')) + '</span>' + icon('chevron', 'icon-small') + '</span>' : '';
+    return '<div id="edition-hints" class="edition-hints" aria-hidden="true">' + newer + older + '</div>';
+  }
+
+  function updateEditionHint(direction) {
+    var hints = $('edition-hints');
+    if (!hints) return;
+    var towardNewer = direction === 'newer';
+    var towardOlder = direction === 'older';
+    hints.classList.toggle('is-toward-newer', towardNewer);
+    hints.classList.toggle('is-toward-older', towardOlder);
+    hints.classList.toggle('is-visible', towardNewer || towardOlder);
+  }
+
+  function swipeDirection(dx, dy) {
+    if (Math.abs(dx) < FEED_SWIPE_START) return null;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.4) return null;
+    return dx < 0 ? 'older' : 'newer';
+  }
+
+  function stepEdition(direction) {
+    var near = editionNeighbors();
+    var date = direction === 'older' ? near.older : near.newer;
+    if (!date) return;
+    ui.selectedDate = date;
+    ensureSelectedDate();
+    saveState();
+    renderMain();
+  }
+
+  function onDocumentTouchStart(event) {
+    feedSwipe = null;
+    if (ui.tab !== 'feed') return;
+    if (!event.touches || event.touches.length !== 1) return;
+    if (isNoteFieldFocused()) return;
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (!target.closest('#feed-results')) return;
+    if (target.closest('a, button, input, select, textarea')) return;
+    var touch = event.touches[0];
+    feedSwipe = { startX: touch.clientX, startY: touch.clientY, dx: 0, dy: 0, direction: null };
+  }
+
+  function onDocumentTouchMove(event) {
+    if (!feedSwipe || !event.touches || event.touches.length !== 1) return;
+    if (isNoteFieldFocused()) {
+      feedSwipe = null;
+      updateEditionHint(null);
+      return;
+    }
+    var touch = event.touches[0];
+    feedSwipe.dx = touch.clientX - feedSwipe.startX;
+    feedSwipe.dy = touch.clientY - feedSwipe.startY;
+    if (Math.abs(feedSwipe.dy) > 22 && Math.abs(feedSwipe.dy) > Math.abs(feedSwipe.dx) + 10) {
+      feedSwipe = null;
+      updateEditionHint(null);
+      return;
+    }
+    var direction = swipeDirection(feedSwipe.dx, feedSwipe.dy);
+    if (direction === feedSwipe.direction) return;
+    feedSwipe.direction = direction;
+    updateEditionHint(direction);
+  }
+
+  function onDocumentTouchEnd() {
+    if (!feedSwipe) return;
+    var gesture = feedSwipe;
+    feedSwipe = null;
+    updateEditionHint(null);
+    var direction = swipeDirection(gesture.dx, gesture.dy);
+    if (!direction || Math.abs(gesture.dx) < FEED_SWIPE_MIN) return;
+    stepEdition(direction);
+  }
+
+  function onDocumentTouchCancel() {
+    if (!feedSwipe) return;
+    feedSwipe = null;
+    updateEditionHint(null);
   }
 
   function renderFeedPage() {
@@ -988,10 +1261,145 @@
       '<div id="sync-banner-slot" class="sync-banner-slot"></div>' +
       renderRoundupsBar() +
       renderFeedControls() +
-      '<div id="feed-results" class="feed-results">' + renderFeedResultsMarkup(base) + '</div>';
+      '<div class="feed-swipe-wrap">' + renderEditionHints() +
+      '<div id="feed-results" class="feed-results">' + renderFeedResultsMarkup(base) + '</div></div>';
+  }
+
+  /* ---------- Weekly picks ---------- */
+
+  var WEEKLY_COPY = 'Every repo picked in the last seven editions, newest first. Tap a row to open that edition in the Daily Feed.';
+
+  function weeklyEditions() {
+    return getDates().slice(0, 7);
+  }
+
+  function weeklyRepos(editions) {
+    var rows = [];
+    editions.forEach(function (date) {
+      activeReposForDate(date).forEach(function (repo) { rows.push(repo); });
+    });
+    return sortByDateDesc(rows);
+  }
+
+  function weeklyRowMarkup(repo) {
+    var tierKey = TIERS[repo.tier] ? repo.tier : 'intellectually-interesting';
+    var tierDef = TIERS[tierKey];
+    var ease = repo.install_ease || 'Moderate';
+    var dateLabel = formatShortDate(repo.date);
+    return '<button type="button" class="weekly-row" data-action="view-digest" data-date="' + esc(repo.date) + '" data-tier="' + esc(tierKey) + '" title="Open the ' + esc(dateLabel) + ' edition">' +
+      '<span class="weekly-name">' + esc(repo.name) + '</span>' +
+      '<span class="weekly-meta"><span class="tier-badge">' + esc(tierDef.label) + '</span>' +
+      '<span class="ease-badge ease-' + esc(ease.toLowerCase()) + '"><span class="ease-dot" aria-hidden="true"></span>' + esc(ease) + '</span>' +
+      '<span class="weekly-date">' + esc(dateLabel) + '</span></span></button>';
+  }
+
+  function renderWeeklyPage() {
+    var editions = weeklyEditions();
+    var all = editions.length ? weeklyRepos(editions) : [];
+    var intro = pageIntro('Seven editions, one list.', WEEKLY_COPY);
+    if (!all.length) {
+      return intro + emptyMarkup({
+        icon: 'calendar',
+        title: 'Nothing picked this week yet.',
+        body: 'Repos from the last seven editions gather here as they land. Open the Daily Feed to see what is on the desk.',
+        actions: '<button type="button" class="btn btn-primary" data-nav="feed">Browse Daily Feed</button>'
+      });
+    }
+    var pills = '<div class="feed-controls weekly-controls">' +
+      '<div id="weekly-pills" class="tier-pills" role="group" aria-label="Filter by tier">' +
+      tierPillsMarkup(all, ui.weeklyTier, 'set-weekly-tier') + '</div></div>';
+    var rows = all.filter(function (repo) { return ui.weeklyTier === 'all' || repo.tier === ui.weeklyTier; });
+    if (!rows.length) {
+      return intro + pills + emptyMarkup({
+        icon: 'search',
+        title: 'No repos match these filters.',
+        body: 'Nothing in this week is ' + TIERS[ui.weeklyTier].label + '. Try another tier or clear the filters.',
+        actions: '<button type="button" class="btn btn-primary" data-action="clear-weekly-filters">Clear filters</button>'
+      });
+    }
+    var first = rows[0].date;
+    var last = rows[rows.length - 1].date;
+    var range = first === last ? formatShortDate(first) : formatShortDate(last) + ' \u2013 ' + formatShortDate(first);
+    return intro + pills +
+      '<div class="weekly-summary"><span class="weekly-range">' + esc(range) + '</span>' +
+      '<span class="weekly-count">' + rows.length + ' ' + plural(rows.length, 'repo') + '</span></div>' +
+      '<div class="weekly-list">' + rows.map(weeklyRowMarkup).join('') + '</div>';
+  }
+
+  /* ---------- Notes screen ---------- */
+
+  function notesRowMarkup(repo) {
+    var dateLabel = formatShortDate(repo.date);
+    return '<button type="button" class="notes-row" data-action="view-digest" data-date="' + esc(repo.date) + '" title="Open the ' + esc(dateLabel) + ' edition">' +
+      '<span class="notes-row-name">' + esc(repo.name) + '</span>' +
+      '<span class="notes-row-text">' + esc(repo.note.trim()) + '</span>' +
+      '<span class="notes-row-foot">' + esc(dateLabel) + ' \u00b7 Open edition</span></button>';
+  }
+
+  function renderNotesPage() {
+    var list = sortByDateDesc(state.repos.filter(function (repo) { return repo.note && repo.note.trim(); }));
+    if (!list.length) {
+      return pageIntro('Notes.', 'The things you wrote down, kept in one place.') + emptyMarkup({
+        icon: 'note',
+        title: 'No notes yet.',
+        body: 'Add a note from any card in the Daily Feed and it will wait for you here.',
+        actions: '<button type="button" class="btn btn-primary" data-nav="feed">Browse Daily Feed</button>'
+      });
+    }
+    return '<header class="page-intro notes-head"><h2>Notes.</h2>' +
+      '<p>' + list.length + ' ' + plural(list.length, 'note') + ' on file</p></header>' +
+      '<div class="notes-list">' + list.map(notesRowMarkup).join('') + '</div>';
   }
 
   /* ---------- Liked, Saved, Archived, Videos ---------- */
+
+  function triageKindLabel(kind) {
+    return kind === 'liked' ? 'Liked' : (kind === 'saved' ? 'Saved' : 'Archived');
+  }
+
+  function triagePredicate(kind) {
+    if (kind === 'liked') return function (repo) { return repo.liked && !repo.archived; };
+    if (kind === 'saved') return function (repo) { return repo.saved && !repo.archived; };
+    return function (repo) { return repo.archived; };
+  }
+
+  function triageQuery(kind) {
+    return (ui.triageQueries && ui.triageQueries[kind]) || '';
+  }
+
+  function triageCountText(total, shown, rawQuery) {
+    if (!searchKey(rawQuery.trim())) return total + ' ' + plural(total, 'repo');
+    return 'Showing ' + shown + ' of ' + total + ' ' + plural(total, 'repo') + '.';
+  }
+
+  function renderTriageList(kind, all, rawQuery) {
+    var query = searchKey(rawQuery.trim());
+    var list = all.filter(function (repo) { return matchesQuery(repo, query); });
+    if (!list.length) {
+      return emptyMarkup({
+        icon: 'search',
+        title: 'No repos match this search.',
+        body: 'Nothing in ' + triageKindLabel(kind) + ' matches \u201c' + rawQuery.trim() + '\u201d. Try a shorter search or clear it.',
+        actions: '<button type="button" class="btn btn-primary" data-action="clear-triage-search" data-kind="' + kind + '">Clear search</button>'
+      });
+    }
+    return '<div class="repo-list">' + list.map(renderRepoCard).join('') + '</div>';
+  }
+
+  function updateTriageResults(kind) {
+    if (ui.tab !== kind) return;
+    var all = sortByDateDesc(state.repos.filter(triagePredicate(kind)));
+    var rawQuery = triageQuery(kind);
+    var query = searchKey(rawQuery.trim());
+    var shown = all.filter(function (repo) { return matchesQuery(repo, query); }).length;
+    var results = $('triage-results');
+    if (results) results.innerHTML = renderTriageList(kind, all, rawQuery);
+    var count = $('triage-count');
+    if (count) count.textContent = triageCountText(all.length, shown, rawQuery);
+    var clear = document.querySelector('.triage-controls .search-clear');
+    if (clear) clear.hidden = !query;
+    growNoteFields();
+  }
 
   function renderTriagePage(kind) {
     var configs = {
@@ -1001,7 +1409,7 @@
         emptyIcon: 'heart',
         emptyTitle: 'No likes yet.',
         emptyBody: 'Tap Like on a repo in the Daily Feed and it will wait for you here.',
-        predicate: function (repo) { return repo.liked && !repo.archived; }
+        predicate: triagePredicate('liked')
       },
       saved: {
         heading: 'Saved for a slower afternoon.',
@@ -1009,7 +1417,7 @@
         emptyIcon: 'bookmark',
         emptyTitle: 'Nothing saved for later.',
         emptyBody: 'Use Save on any card to build a shortlist for a quieter afternoon.',
-        predicate: function (repo) { return repo.saved && !repo.archived; }
+        predicate: triagePredicate('saved')
       },
       archived: {
         heading: 'Out of sight, not gone.',
@@ -1017,12 +1425,12 @@
         emptyIcon: 'archive',
         emptyTitle: 'Nothing archived.',
         emptyBody: 'Archive a repo to take it out of the Daily Feed without deleting it. It will wait here.',
-        predicate: function (repo) { return repo.archived; }
+        predicate: triagePredicate('archived')
       }
     };
     var config = configs[kind];
-    var list = sortByDateDesc(state.repos.filter(config.predicate));
-    if (!list.length) {
+    var all = sortByDateDesc(state.repos.filter(config.predicate));
+    if (!all.length) {
       return pageIntro(config.heading, config.copy) + emptyMarkup({
         icon: config.emptyIcon,
         title: config.emptyTitle,
@@ -1030,9 +1438,17 @@
         actions: '<button type="button" class="btn btn-primary" data-nav="feed">Browse Daily Feed</button>'
       });
     }
+    var rawQuery = triageQuery(kind);
+    var query = searchKey(rawQuery.trim());
+    var shown = all.filter(function (repo) { return matchesQuery(repo, query); }).length;
     return pageIntro(config.heading, config.copy) +
-      '<p class="list-meta">' + list.length + ' ' + plural(list.length, 'repo') + '</p>' +
-      '<div class="repo-list">' + list.map(renderRepoCard).join('') + '</div>';
+      '<div class="feed-controls triage-controls"><div class="search-box">' +
+      '<span class="search-icon" aria-hidden="true">' + icon('search') + '</span>' +
+      '<label class="sr-only" for="triage-search">Search ' + esc(triageKindLabel(kind)) + '</label>' +
+      '<input id="triage-search" type="search" autocomplete="off" spellcheck="false" data-triage-search="' + kind + '" placeholder="Search repos, copy, verdicts, notes\u2026" value="' + esc(rawQuery) + '">' +
+      '<button type="button" class="search-clear" data-action="clear-triage-search" data-kind="' + kind + '" aria-label="Clear search"' + (query ? '' : ' hidden') + '>' + icon('x') + '</button></div></div>' +
+      '<p class="list-meta" id="triage-count" aria-live="polite">' + esc(triageCountText(all.length, shown, rawQuery)) + '</p>' +
+      '<div id="triage-results">' + renderTriageList(kind, all, rawQuery) + '</div>';
   }
 
   function renderVideosPage() {
@@ -1063,12 +1479,12 @@
     if (format === 'json') {
       var parsed;
       try { parsed = JSON.parse(raw); } catch (error) { throw new Error('That does not look like valid JSON. Check for a missing comma or bracket.'); }
-      var feed = Core.normalizeFeed(parsed);
+      var feed = Core.normalizeFeed(parsed, { categories: state.categories });
       if (!feed.repos.length && !feed.videos.length) throw new Error('No repos or videos were found in that JSON.');
       return feed;
     }
     var fallback = (ui.selectedDate && ui.selectedDate !== 'all' && Core.normalizeDate(ui.selectedDate)) || latestDate() || Core.todayISO();
-    var markdownFeed = Core.parseMarkdownDigest(raw, fallback);
+    var markdownFeed = Core.parseMarkdownDigest(raw, fallback, state.categories);
     if (!markdownFeed.repos.length) throw new Error('No repos found. Add tier headings such as "## Try Today" and wrap each repo as `owner/repo`.');
     return markdownFeed;
   }
@@ -1212,8 +1628,96 @@
       '<p id="backup-message" class="form-error" role="alert" hidden></p>' +
       '<div class="panel-actions backup-actions">' +
       '<button type="button" class="btn btn-primary" data-action="export-backup">' + icon('download') + '<span>Export backup</span></button>' +
+      '<button type="button" class="btn btn-ghost" data-action="export-notes">' + icon('note') + '<span>Export notes</span></button>' +
       '<label class="btn btn-ghost file-btn">' + icon('upload') + '<span>Import backup</span><input id="backup-file" class="sr-only" type="file" accept=".json,application/json" aria-label="Import a RepoDigest backup"></label>' +
       '<span class="field-help">Importing asks for confirmation before anything is replaced.</span></div></section>';
+  }
+
+  /* ---------- Settings screen ---------- */
+
+  function categoryRowsMarkup() {
+    return TIER_ORDER.map(function (key) {
+      var def = TIERS[key];
+      var id = 'category-' + key;
+      return '<div class="settings-row settings-category-row">' +
+        '<label class="sr-only" for="' + esc(id) + '">Category name for ' + esc(def.label) + '</label>' +
+        '<input class="control settings-category-input" id="' + esc(id) + '" type="text" data-category-input="' + esc(key) + '" value="' + esc(def.label) + '" maxlength="48" autocomplete="off" spellcheck="false">' +
+        '</div>';
+    }).join('');
+  }
+
+  function saveCategoryName(key, value) {
+    if (!state || !Array.isArray(state.categories)) return;
+    var label = String(value === null || value === undefined ? '' : value).replace(/\s+/g, ' ').trim();
+    if (!label) return;
+    for (var i = 0; i < state.categories.length; i += 1) {
+      if (state.categories[i].key !== key) continue;
+      if (state.categories[i].label === label) return;
+      state.categories[i].label = label;
+      TIERS[key] = { label: label, description: state.categories[i].description || '' };
+      saveState();
+      return;
+    }
+  }
+
+  function renderSettingsPage() {
+    var info = getSyncDisplay();
+    var feedUrl = state.liveFeedUrl || '';
+    var notesCount = state.repos.filter(function (repo) { return repo.note && repo.note.trim(); }).length;
+    var themeOptions = [
+      { key: 'light', label: 'Light' },
+      { key: 'auto', label: 'Auto' },
+      { key: 'dark', label: 'Dark' }
+    ].map(function (option) {
+      var active = themePreference() === option.key;
+      return '<button type="button" class="settings-opt' + (active ? ' is-active' : '') + '" data-action="set-theme" data-theme="' + option.key + '" aria-pressed="' + active + '">' + esc(option.label) + '</button>';
+    }).join('');
+    var feedStatus = info.long + (state.lastSyncedAt ? ' \u00b7 ' + timeAgo(state.lastSyncedAt) : '');
+
+    return pageIntro('Settings.', 'The knobs for this desk, gathered in one place. They stay on your phone.') +
+      '<div class="settings">' +
+      '<section class="settings-section" aria-labelledby="settings-appearance">' +
+      '<h3 class="settings-label" id="settings-appearance">Appearance</h3>' +
+      '<div class="settings-row"><span class="settings-row-label">Theme</span>' +
+      '<div class="settings-seg" role="group" aria-label="Theme">' + themeOptions + '</div></div>' +
+      '</section>' +
+
+      '<section class="settings-section" aria-labelledby="settings-categories">' +
+      '<h3 class="settings-label" id="settings-categories">Categories</h3>' +
+      '<p class="settings-row-value settings-category-help">Rename a category; new ones from a feed are added here automatically.</p>' +
+      categoryRowsMarkup() +
+      '</section>' +
+
+      '<section class="settings-section" aria-labelledby="settings-feed">' +
+      '<h3 class="settings-label" id="settings-feed">Live feed</h3>' +
+      '<div class="settings-row"><span class="settings-row-label">Feed URL</span>' +
+      '<span class="settings-row-value">' + (feedUrl ? esc(feedUrl) : 'No live feed connected.') + '</span></div>' +
+      '<div class="settings-row"><span class="settings-row-label">Status</span>' +
+      '<span class="settings-row-value">' + esc(feedStatus) + '</span></div>' +
+      (feedUrl ? '<div class="settings-row"><span class="settings-row-label">Disconnect</span>' +
+        '<button type="button" class="btn btn-quiet btn-small" data-action="clear-feed-url">Disconnect live feed</button></div>' : '') +
+      '</section>' +
+
+      '<section class="settings-section" aria-labelledby="settings-backup">' +
+      '<h3 class="settings-label" id="settings-backup">Backup and restore</h3>' +
+      '<div class="settings-row"><span class="settings-row-label">Export backup</span>' +
+      '<button type="button" class="btn btn-ghost btn-small" data-action="export-backup">' + icon('download') + '<span>Export backup</span></button></div>' +
+      '<div class="settings-row"><span class="settings-row-label">Export notes</span>' +
+      '<button type="button" class="btn btn-ghost btn-small" data-action="export-notes">' + icon('note') + '<span>Export notes</span></button></div>' +
+      '<div class="settings-row"><span class="settings-row-label">Import backup</span>' +
+      '<label class="btn btn-ghost btn-small file-btn">' + icon('upload') + '<span>Import backup</span><input id="backup-file" class="sr-only" type="file" accept=".json,application/json" aria-label="Import a RepoDigest backup"></label></div>' +
+      '<p id="backup-message" class="form-error" role="alert" hidden></p>' +
+      '</section>' +
+
+      '<section class="settings-section" aria-labelledby="settings-about">' +
+      '<h3 class="settings-label" id="settings-about">About</h3>' +
+      '<div class="settings-row"><span class="settings-row-label">App</span><span class="settings-row-value">RepoDigest</span></div>' +
+      '<div class="settings-row"><span class="settings-row-label">Version</span><span class="settings-row-value">' + esc(Core.VERSION) + '</span></div>' +
+      '<div class="settings-row"><span class="settings-row-label">Editions</span><span class="settings-row-value">' + state.digests.length + '</span></div>' +
+      '<div class="settings-row"><span class="settings-row-label">Repos</span><span class="settings-row-value">' + state.repos.length + '</span></div>' +
+      '<div class="settings-row"><span class="settings-row-label">Notes on file</span><span class="settings-row-value">' + notesCount + '</span></div>' +
+      '</section>' +
+      '</div>';
   }
 
   /* ---------- Rendering and navigation ---------- */
@@ -1222,8 +1726,11 @@
     var main = $('main');
     if (!main) return;
     if (ui.tab === 'feed') main.innerHTML = renderFeedPage();
+    else if (ui.tab === 'weekly') main.innerHTML = renderWeeklyPage();
+    else if (ui.tab === 'notes') main.innerHTML = renderNotesPage();
     else if (ui.tab === 'liked' || ui.tab === 'saved' || ui.tab === 'archived') main.innerHTML = renderTriagePage(ui.tab);
     else if (ui.tab === 'videos') main.innerHTML = renderVideosPage();
+    else if (ui.tab === 'settings') main.innerHTML = renderSettingsPage();
     else main.innerHTML = renderImportPage();
     growNoteFields();
     updateSyncBanner();
@@ -1238,6 +1745,7 @@
     if (!PAGE_TITLES[tab]) return;
     ui.tab = tab;
     if (tab === 'feed') ensureSelectedDate();
+    saveState();
     renderAll();
     window.scrollTo(0, 0);
   }
@@ -1270,11 +1778,18 @@
 
   /* ---------- Triage and note actions ---------- */
 
+  function playHaptic(name) {
+    var play = window.RepoDigestHaptic;
+    if (typeof play !== 'function') return;
+    try { play(name); } catch (error) { /* haptics are optional */ }
+  }
+
   function toggleTriage(id, field) {
     var repo = findRepo(id);
     if (!repo) return;
     repo[field] = !repo[field];
     saveState();
+    playHaptic(repo[field] ? 'triageOn' : 'triageOff');
 
     var message;
     if (field === 'liked') {
@@ -1293,7 +1808,33 @@
         try { main.focus({ preventScroll: true }); } catch (error) { /* focus is optional */ }
       }
     }
-    showToast(message);
+    var undo = field === 'archived' && repo.archived ? { label: 'Undo', action: 'undo-archive', id: repo.id } : null;
+    showToast(message, false, undo);
+  }
+
+  function undoArchive(id) {
+    var repo = findRepo(id);
+    if (!repo || !repo.archived) return;
+    repo.archived = false;
+    saveState();
+    renderShell();
+    renderMain();
+    showToast('Restored to the Daily Feed.');
+  }
+
+  function togglePin(id) {
+    var repo = findRepo(id);
+    if (!repo) return;
+    repo.pinned = !repo.pinned;
+    saveState();
+    renderMain();
+    if (!focusAction('pin', id)) {
+      var main = $('main');
+      if (main) {
+        try { main.focus({ preventScroll: true }); } catch (error) { /* focus is optional */ }
+      }
+    }
+    showToast(repo.pinned ? 'Pinned. It sits at the top of its tier now.' : 'Unpinned.');
   }
 
   function toggleNote(id) {
@@ -1303,12 +1844,14 @@
     if (existing) repo.note = existing.value;
     if (ui.openNotes.has(id)) {
       ui.openNotes.delete(id);
+      playHaptic('triageOff');
       saveState();
       renderMain();
       focusAction('toggle-note', id);
       return;
     }
     ui.openNotes.add(id);
+    playHaptic('triageOn');
     renderMain();
     var field = $('note-' + id);
     if (field) {
@@ -1331,17 +1874,81 @@
     if (head) head.setAttribute('aria-expanded', String(ui.roundupsOpen));
   }
 
+  /* ---------- Copy repo link ---------- */
+
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.left = '0';
+    area.style.width = '1px';
+    area.style.height = '1px';
+    area.style.padding = '0';
+    area.style.border = '0';
+    area.style.opacity = '0';
+    area.style.fontSize = '16px';
+    document.body.appendChild(area);
+    try { area.focus({ preventScroll: true }); } catch (error) { /* focus is optional */ }
+    try { area.select(); area.setSelectionRange(0, text.length); } catch (error) { /* select is optional */ }
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }, function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function copyRepoLink(id) {
+    var repo = findRepo(id);
+    if (!repo || !repo.github_url) {
+      showToast('This repo has no GitHub link to copy.', true);
+      return;
+    }
+    var url = repo.github_url;
+    copyTextToClipboard(url).then(function (ok) {
+      if (ok) showToast('GitHub link copied. Paste it in a chat or note.');
+      else showToast('Could not reach the clipboard. The link is ' + url + '.', true);
+    });
+  }
+
   function handleAction(el) {
     var action = el.getAttribute('data-action');
     var id = el.getAttribute('data-id') || '';
-    if (action === 'toggle-theme') { toggleTheme(); return; }
+    if (action === 'set-theme') { setTheme(el.getAttribute('data-theme') || 'light'); return; }
     if (action === 'sync-now') { syncFeed({ manual: true }); return; }
     if (action === 'toggle-roundups') { toggleRoundups(); return; }
     if (action === 'set-tier') {
       ui.tier = el.getAttribute('data-tier') || 'all';
+      saveState();
       updateFeedResults();
       var pill = document.querySelector('[data-action="set-tier"][data-tier="' + ui.tier + '"]');
       if (pill) pill.focus({ preventScroll: true });
+      return;
+    }
+
+    if (action === 'set-weekly-tier') {
+      ui.weeklyTier = el.getAttribute('data-tier') || 'all';
+      renderMain();
+      var weeklyPill = document.querySelector('[data-action="set-weekly-tier"][data-tier="' + ui.weeklyTier + '"]');
+      if (weeklyPill) { try { weeklyPill.focus({ preventScroll: true }); } catch (error) { /* focus is optional */ } }
+      return;
+    }
+    if (action === 'clear-weekly-filters') {
+      ui.weeklyTier = 'all';
+      renderMain();
+      var anyPill = document.querySelector('[data-action="set-weekly-tier"][data-tier="all"]');
+      if (anyPill) { try { anyPill.focus({ preventScroll: true }); } catch (error) { /* focus is optional */ } }
       return;
     }
 
@@ -1352,9 +1959,18 @@
       updateFeedResults();
       return;
     }
+    if (action === 'clear-triage-search') {
+      var clearKind = el.getAttribute('data-kind') || ui.tab;
+      if (ui.triageQueries[clearKind] !== undefined) ui.triageQueries[clearKind] = '';
+      var triageField = document.querySelector('[data-triage-search="' + clearKind + '"]');
+      if (triageField) { triageField.value = ''; triageField.focus(); }
+      updateTriageResults(clearKind);
+      return;
+    }
     if (action === 'clear-filters') {
       ui.query = '';
       ui.tier = 'all';
+      setSort('newest');
       var searchField = $('feed-search');
       if (searchField) { searchField.value = ''; searchField.focus(); }
       updateFeedResults();
@@ -1364,13 +1980,17 @@
       ui.selectedDate = 'all';
       ui.tier = 'all';
       ui.query = '';
+      saveState();
       renderMain();
       return;
     }
     if (action === 'like') { toggleTriage(id, 'liked'); return; }
     if (action === 'save') { toggleTriage(id, 'saved'); return; }
     if (action === 'archive') { toggleTriage(id, 'archived'); return; }
+    if (action === 'undo-archive') { undoArchive(id); return; }
     if (action === 'toggle-note') { toggleNote(id); return; }
+    if (action === 'pin') { togglePin(id); return; }
+    if (action === 'copy-link') { copyRepoLink(id); return; }
     if (action === 'view-digest') {
       var date = Core.normalizeDate(el.getAttribute('data-date') || '') || ui.selectedDate;
       ui.selectedDate = date || 'all';
@@ -1401,6 +2021,7 @@
     }
     if (action === 'clear-feed-url') { disconnectFeed(); return; }
     if (action === 'export-backup') { exportBackup(); return; }
+    if (action === 'export-notes') { exportNotes(); return; }
   }
 
   /* ---------- Paste and manual add submissions ---------- */
@@ -1555,7 +2176,7 @@
         source_video_url: source
       }],
       videos: []
-    });
+    }, { categories: state.categories });
 
     var merged = Core.mergeCatalogs(state, feed);
     state.repos = merged.repos;
@@ -1610,6 +2231,18 @@
       updateFeedResults();
       return;
     }
+    if (target.matches('[data-category-input]')) {
+      saveCategoryName(target.getAttribute('data-category-input'), target.value);
+      return;
+    }
+    if (target.matches('[data-triage-search]')) {
+      var kind = target.getAttribute('data-triage-search');
+      if (kind) {
+        ui.triageQueries[kind] = target.value;
+        updateTriageResults(kind);
+      }
+      return;
+    }
     if (target.matches('[data-note-input]')) {
       var repo = findRepo(target.getAttribute('data-note-input'));
       if (!repo) return;
@@ -1645,6 +2278,17 @@
 
     if (target.id === 'date-select') {
       ui.selectedDate = target.value || 'all';
+      saveState();
+      renderMain();
+      return;
+    }
+    if (target.id === 'sort-select') {
+      setSort(target.value);
+      updateFeedResults();
+      return;
+    }
+    if (target.matches('[data-category-input]')) {
+      saveCategoryName(target.getAttribute('data-category-input'), target.value);
       renderMain();
       return;
     }
@@ -1750,13 +2394,23 @@
     document.addEventListener('submit', onDocumentSubmit);
     document.addEventListener('keydown', onDocumentKeydown);
     document.addEventListener('error', onDocumentError, true);
+    document.addEventListener('touchstart', onDocumentTouchStart, { passive: true });
+    document.addEventListener('touchmove', onDocumentTouchMove, { passive: true });
+    document.addEventListener('touchend', onDocumentTouchEnd, { passive: true });
+    document.addEventListener('touchcancel', onDocumentTouchCancel, { passive: true });
     var modalRoot = $('modal-root');
     if (modalRoot) modalRoot.addEventListener('click', onModalClick);
+    if (window.matchMedia) {
+      var schemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      if (schemeQuery.addEventListener) schemeQuery.addEventListener('change', onSystemThemeChange);
+      else if (schemeQuery.addListener) schemeQuery.addListener(onSystemThemeChange);
+    }
   }
 
   function init() {
     state = loadState();
-    ui.selectedDate = latestDate() || 'all';
+    syncCategories();
+    restoreUiPrefs();
     ensureSelectedDate();
     ui.roundupsOpen = state.ui ? state.ui.roundupsOpen !== false : true;
     syncStatus = state.liveFeedUrl ? 'syncing' : 'builtin';
@@ -1774,8 +2428,9 @@
       console.error('RepoDigest could not render saved data.', error);
       cancelActiveSync();
       state = Core.createSeedState(SEED);
-      ui.selectedDate = latestDate() || 'all';
-      ui.tier = 'all';
+      syncCategories();
+      restoreUiPrefs();
+      ui.tab = 'feed';
       ui.query = '';
       ui.openNotes = new Set();
       ui.roundupsOpen = true;

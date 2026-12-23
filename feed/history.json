@@ -1,19 +1,27 @@
 {
   "featured": {
+    "aliumutidiz/frame-rust": "2026-12-23",
+    "anefzaoui/misterdownloadmanager": "2026-12-23",
     "baarai/artex": "2026-12-21",
     "crmne/spotifast": "2026-12-22",
+    "el4cteo/fast-anything": "2026-12-23",
     "gathin23/cleanyourtv": "2026-12-21",
     "gelenmedya/rustyfiles": "2026-12-21",
+    "heydamir/unslop": "2026-12-23",
     "hkuds/game-anything": "2026-12-22",
     "horizon-rust/horizon": "2026-12-21",
+    "knifelemon/filee": "2026-12-23",
     "l0ng-ai/openidea": "2026-12-21",
     "louis-cfm/coucou": "2026-12-22",
     "nandhakishorm/laya": "2026-12-22",
     "niko1221/strata": "2026-12-21",
     "nvdriver/nvdriver": "2026-12-22",
+    "pithings/unkernel": "2026-12-23",
+    "rover1218/pixelperch": "2026-12-23",
     "storytold/craft-anything": "2026-12-22",
     "storytold/photocraft": "2026-12-21",
     "walidboulanouar/freefall": "2026-12-22",
+    "wrong-nebula/sculta": "2026-12-23",
     "yetone/magpie": "2026-12-22",
     "zortos293/lichii": "2026-12-21"
   }
