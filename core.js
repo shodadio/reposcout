@@ -31,6 +31,7 @@
     }
   };
   var EASES = ['Easy', 'Moderate', 'Hard'];
+  var SORTS = ['newest', 'easy-first', 'hard-first'];
   var DEFAULT_COPY = {
     background: 'No background was included for this repo.',
     problem_solved: 'No problem statement was included for this repo.',
@@ -89,13 +90,78 @@
     return date.toISOString();
   }
 
-  function normalizeTier(value) {
+  function defaultCategories() {
+    return TIER_ORDER.map(function (key) {
+      return { key: key, label: TIERS[key].label, description: TIERS[key].description };
+    });
+  }
+
+  function slugCategory(value) {
+    return text(value).toLowerCase().replace(/[\u2013\u2014]/g, '-').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function builtinTier(value) {
     var s = text(value).toLowerCase().replace(/[\u2013\u2014]/g, '-').replace(/[^a-z]+/g, ' ').trim();
-    if (!s) return 'intellectually-interesting';
+    if (!s) return '';
     if (/\btry\b/.test(s)) return 'try-today';
     if (/\bwait\b/.test(s) || /\btinker/.test(s)) return 'wait-for-tinkering';
     if (/\bimpractical\b/.test(s) && !/\binteresting\b|\bintellect/.test(s)) return 'impractical';
-    return 'intellectually-interesting';
+    if (/\bintellect|\binteresting\b|\bworth knowing\b|\bsignal\b/.test(s)) return 'intellectually-interesting';
+    return '';
+  }
+
+  function findCategory(value, categories) {
+    var builtin = builtinTier(value);
+    if (builtin) return builtin;
+    var slug = slugCategory(value);
+    if (!slug) return '';
+    if (Array.isArray(categories)) {
+      for (var i = 0; i < categories.length; i += 1) {
+        if (categories[i].key === slug || slugCategory(categories[i].label) === slug) return categories[i].key;
+      }
+    }
+    return slug;
+  }
+
+  function ensureCategory(categories, value) {
+    var key = findCategory(value, categories);
+    if (!key) return '';
+    for (var i = 0; i < categories.length; i += 1) {
+      if (categories[i].key === key) return key;
+    }
+    categories.push({ key: key, label: cleanText(value) || key, description: '' });
+    return key;
+  }
+
+  /* Built-in categories keep their order; saved names win, and unknown names are added. */
+  function normalizeCategories(raw) {
+    var list = defaultCategories();
+    var index = {};
+    list.forEach(function (cat, i) { index[cat.key] = i; });
+    function add(item, fallbackKey) {
+      if (!isObject(item)) return;
+      var key = slugCategory(item.key || fallbackKey || item.label || '');
+      if (!key) return;
+      var label = cleanText(item.label || item.name || '');
+      var description = cleanText(item.description || '');
+      if (index[key] !== undefined) {
+        if (label) list[index[key]].label = label;
+        if (description) list[index[key]].description = description;
+      } else {
+        index[key] = list.length;
+        list.push({ key: key, label: label || key, description: description });
+      }
+    }
+    if (Array.isArray(raw)) raw.forEach(function (item) { add(item, ''); });
+    else if (isObject(raw)) Object.keys(raw).forEach(function (key) { add(raw[key], key); });
+    return list;
+  }
+
+  function normalizeTier(value, categories) {
+    if (Array.isArray(categories)) {
+      return ensureCategory(categories, value) || 'intellectually-interesting';
+    }
+    return builtinTier(value) || 'intellectually-interesting';
   }
 
   function normalizeEase(value) {
@@ -195,7 +261,7 @@
     return {
       id: id,
       name: name,
-      tier: normalizeTier(raw.tier || raw.ranking || raw.category || ''),
+      tier: normalizeTier(raw.tier || raw.ranking || raw.category || '', options && options.categories),
       date: date,
       background: copyText(raw.background || raw.what_it_is || '') || DEFAULT_COPY.background,
       problem_solved: copyText(raw.problem_solved || raw.problem || raw.friction || '') || DEFAULT_COPY.problem_solved,
@@ -210,6 +276,7 @@
       liked: raw.liked === true || raw.liked === 'true',
       saved: raw.saved === true || raw.saved === 'true',
       archived: raw.archived === true || raw.archived === 'true',
+      pinned: raw.pinned === true || raw.pinned === 'true',
       note: typeof raw.note === 'string' ? raw.note : (typeof raw.personal_note === 'string' ? raw.personal_note : (typeof raw.notes === 'string' ? raw.notes : ''))
     };
   }
@@ -298,6 +365,7 @@
           liked: existing.liked === true,
           saved: existing.saved === true,
           archived: existing.archived === true,
+          pinned: existing.pinned === true,
           note: existing.note || ''
         });
         if (!merged.install_note && existing.install_note) merged.install_note = existing.install_note;
@@ -378,11 +446,11 @@
   }
 
   /* Normalize one digest, an array of digests, a { feeds: [] } payload, or a full backup. */
-  function normalizeFeed(raw) {
+  function normalizeFeed(raw, options) {
     if (Array.isArray(raw)) {
       var combined = emptyCatalog();
       raw.forEach(function (item) {
-        combined = asCatalog(mergeCatalogs(combined, normalizeFeed(item)));
+        combined = asCatalog(mergeCatalogs(combined, normalizeFeed(item, options)));
       });
       return combined;
     }
@@ -391,10 +459,10 @@
     if (Array.isArray(raw.feeds)) {
       var combinedFeeds = emptyCatalog();
       raw.feeds.forEach(function (item) {
-        combinedFeeds = asCatalog(mergeCatalogs(combinedFeeds, normalizeFeed(item)));
+        combinedFeeds = asCatalog(mergeCatalogs(combinedFeeds, normalizeFeed(item, options)));
       });
       if (Array.isArray(raw.repos) || Array.isArray(raw.videos)) {
-        var topLevel = normalizeFeed(Object.assign({}, raw, { feeds: undefined }));
+        var topLevel = normalizeFeed(Object.assign({}, raw, { feeds: undefined }), options);
         combinedFeeds = asCatalog(mergeCatalogs(combinedFeeds, topLevel));
       }
       return combinedFeeds;
@@ -420,7 +488,10 @@
     var title = cleanText(raw.title || raw.name || '') || DEFAULT_TITLE;
 
     var repos = rawRepos.map(function (item) {
-      return normalizeRepo(item, { fallbackDate: explicitFeedDate || guessDate });
+      return normalizeRepo(item, {
+        fallbackDate: explicitFeedDate || guessDate,
+        categories: options && options.categories
+      });
     }).filter(Boolean);
     var videos = rawVideos.map(function (item) {
       return normalizeVideo(item, explicitFeedDate || guessDate);
@@ -443,6 +514,7 @@
       liveFeedUrl: '',
       theme: 'light',
       lastSyncedAt: null,
+      categories: defaultCategories(),
       ui: { roundupsOpen: true }
     };
   }
@@ -465,7 +537,8 @@
       if (raw.title) feedInput.title = raw.title;
     }
 
-    var catalog = normalizeFeed(feedInput);
+    var categories = normalizeCategories(raw.categories);
+    var catalog = normalizeFeed(feedInput, { categories: categories });
     if (isObject(raw.triage)) {
       catalog.repos = catalog.repos.map(function (repo) {
         var triage = raw.triage[repo.id] || raw.triage[repo.name] || raw.triage[repo.name.toLowerCase()];
@@ -474,15 +547,25 @@
           liked: repo.liked || triage.liked === true,
           saved: repo.saved || triage.saved === true,
           archived: repo.archived || triage.archived === true,
+          pinned: repo.pinned || triage.pinned === true,
           note: repo.note || (typeof triage.note === 'string' ? triage.note : (typeof triage.notes === 'string' ? triage.notes : ''))
         });
       });
     }
 
-    var theme = raw.theme === 'dark' ? 'dark' : (raw.theme === 'light' ? 'light' : ((options && options.fallbackTheme === 'dark') ? 'dark' : 'light'));
+    var theme = raw.theme === 'dark' ? 'dark' : (raw.theme === 'auto' ? 'auto' : (raw.theme === 'light' ? 'light' : ((options && options.fallbackTheme === 'dark') ? 'dark' : 'light')));
     var roundupsOpen = true;
     if (isObject(raw.ui) && typeof raw.ui.roundupsOpen === 'boolean') roundupsOpen = raw.ui.roundupsOpen;
     else if (typeof raw.roundupsOpen === 'boolean') roundupsOpen = raw.roundupsOpen;
+    var sortBy = isObject(raw.ui) && typeof raw.ui.sortBy === 'string' ? raw.ui.sortBy : raw.sortBy;
+    if (SORTS.indexOf(sortBy) === -1) sortBy = 'newest';
+    var ui = { roundupsOpen: roundupsOpen, sortBy: sortBy };
+    if (isObject(raw.ui)) {
+      if (typeof raw.ui.tab === 'string') ui.tab = raw.ui.tab;
+      if (typeof raw.ui.tier === 'string') ui.tier = raw.ui.tier;
+      if (typeof raw.ui.date === 'string') ui.date = raw.ui.date;
+    }
+    if (typeof raw.tab === 'string' && !ui.tab) ui.tab = raw.tab;
 
     return {
       version: VERSION,
@@ -492,7 +575,8 @@
       liveFeedUrl: normalizeFeedUrl(raw.liveFeedUrl || raw.feedUrl || raw.feed_url || raw.live_feed_url || ''),
       theme: theme,
       lastSyncedAt: normalizeIsoDate(raw.lastSyncedAt || raw.lastSynced || raw.last_sync || '') || null,
-      ui: { roundupsOpen: roundupsOpen }
+      categories: categories,
+      ui: ui
     };
   }
 
@@ -512,12 +596,13 @@
       liveFeedUrl: clean.liveFeedUrl,
       theme: clean.theme,
       lastSyncedAt: clean.lastSyncedAt,
+      categories: clean.categories,
       ui: clean.ui
     };
   }
 
   /* Return a copy without untouched editions older than 45 days.
-     Liked, saved, archived, and noted repos stay so local pruning never drops user work. */
+     Liked, saved, archived, pinned, and noted repos stay so local pruning never drops user work. */
   function pruneHistory(state) {
     var digests = state.digests || [];
     var repos = state.repos || [];
@@ -527,7 +612,7 @@
     var cutoff = shiftDate(newest, -(LOCAL_HISTORY_DAYS - 1));
     function recent(item) { return item.date >= cutoff; }
     var keptRepos = repos.filter(function (repo) {
-      return recent(repo) || repo.liked || repo.saved || repo.archived || (repo.note && repo.note.trim());
+      return recent(repo) || repo.liked || repo.saved || repo.archived || repo.pinned || (repo.note && repo.note.trim());
     });
     var keptDates = new Set(keptRepos.map(function (repo) { return repo.date; }));
     return Object.assign({}, state, {
@@ -577,7 +662,7 @@
 
   /* Markdown format: tier headings (## Try Today) plus one `owner/repo` per line.
      Optional labels: Background:, Problem solved:, Install:, Judgement:. */
-  function parseMarkdownDigest(markdown, fallbackDate) {
+  function parseMarkdownDigest(markdown, fallbackDate, categories) {
     var source = typeof markdown === 'string' ? markdown.replace(/\r\n?/g, '\n') : '';
     var lines = source.split('\n');
     var title = '';
@@ -596,12 +681,16 @@
           var headingDate = /\b(20\d{2}-\d{2}-\d{2})\b/.exec(headingText);
           if (headingDate) date = normalizeDate(headingDate[1]);
         }
-        var tier = tierFromHeading(headingText);
+        if (heading[1].length === 1 && !title && !builtinTier(headingText)) {
+          title = headingText;
+          currentTier = '';
+          return;
+        }
+        var tier = Array.isArray(categories) ? ensureCategory(categories, headingText) : tierFromHeading(headingText);
         if (tier) {
           currentTier = tier;
           return;
         }
-        if (heading[1].length === 1 && !title) title = headingText;
         currentTier = '';
         return;
       }
@@ -674,7 +763,7 @@
       title: title || 'Markdown digest',
       repos: found,
       videos: []
-    });
+    }, { categories: categories });
   }
 
   function markdownExample(date) {
@@ -726,7 +815,11 @@
     DEFAULT_TITLE: DEFAULT_TITLE,
     TIER_ORDER: TIER_ORDER,
     TIERS: TIERS,
+    defaultCategories: defaultCategories,
+    normalizeCategories: normalizeCategories,
+    slugCategory: slugCategory,
     EASES: EASES,
+    SORTS: SORTS,
     DEFAULT_COPY: DEFAULT_COPY,
     todayISO: todayISO,
     normalizeDate: normalizeDate,
