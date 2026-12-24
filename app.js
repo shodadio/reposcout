@@ -53,7 +53,6 @@
   var toastSeq = 0;
   var storageWarned = false;
   var FEED_DISCONNECTED_KEY = Core.STORAGE_KEY + '_feed_disconnected';
-  var LEGACY_FEED_URL = 'https://raw.githubusercontent.com/shodadio/repodigest/main/feed/latest.json';
 
   var ICONS = {
     feed: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/>',
@@ -236,7 +235,8 @@
       }
     }
     if (!saved) return Core.createSeedState(SEED);
-    if (SEED.liveFeedUrl && (saved.liveFeedUrl === LEGACY_FEED_URL || (!saved.liveFeedUrl && readLocal(FEED_DISCONNECTED_KEY) !== '1'))) {
+    saved.liveFeedUrl = Core.migrateFeedUrl(saved.liveFeedUrl, SEED.liveFeedUrl);
+    if (!saved.liveFeedUrl && SEED.liveFeedUrl && readLocal(FEED_DISCONNECTED_KEY) !== '1') {
       saved.liveFeedUrl = SEED.liveFeedUrl;
     }
     return saved;
@@ -589,6 +589,7 @@
     closeModal();
     cancelActiveSync();
     state = backup;
+    state.liveFeedUrl = Core.migrateFeedUrl(state.liveFeedUrl, SEED.liveFeedUrl);
     syncCategories();
     restoreUiPrefs();
     ui.query = '';
@@ -750,8 +751,8 @@
       renderShell();
       if (ui.tab !== 'import') renderMain();
 
-      var hasNew = merged.added.repos > 0 || merged.added.videos > 0;
-      showToast(hasNew ? 'Live feed synced: ' + mergeSummary(merged) + '.' : 'Live feed checked. You are already up to date.');
+      var changed = merged.added.repos + merged.added.videos + merged.updated.repos + merged.updated.videos > 0;
+      showToast(changed ? 'Live feed synced: ' + mergeSummary(merged) + '.' : 'Live feed checked. You are already up to date.');
     } catch (error) {
       if (activeSync !== token || state.liveFeedUrl !== url) return;
       var message = 'The feed could not be reached.';
@@ -950,7 +951,7 @@
     if (videos.length) {
       body = '<div class="roundup-grid">' + videos.map(function (video) { return videoCardMarkup(video, false); }).join('') + '</div>';
     } else {
-      body = '<div class="roundups-empty"><span>No tracked roundups for this date. Every video lives in the Videos tab.</span>' +
+      body = '<div class="roundups-empty"><span>No roundups added for this date. The daily GitHub feed publishes repos only; add videos in JSON through Import / Feed.</span>' +
         '<button type="button" class="text-link" data-nav="videos">Open Videos</button></div>';
     }
     return '<section class="roundups' + (open ? ' is-open' : '') + '" aria-label="YouTube influencer roundups">' +
@@ -1459,12 +1460,12 @@
   }
 
   function renderVideosPage() {
-    var intro = pageIntro('Roundups worth a watch.', 'Every YouTube roundup tracked in your feed, grouped by date. Open one when you want the wider tour.');
+    var intro = pageIntro('Roundups worth a watch.', 'Every YouTube roundup added to your dashboard, grouped by date. Open one when you want the wider tour.');
     if (!state.videos.length) {
       return intro + emptyMarkup({
         icon: 'video',
         title: 'No roundups tracked yet.',
-        body: 'Add videos through a live JSON feed in Import / Feed. They will show up here and in the Daily Feed bar.',
+        body: 'The daily GitHub feed publishes repos only. Add videos in a JSON digest through Import / Feed. They will show up here and in the Daily Feed bar.',
         actions: '<button type="button" class="btn btn-primary" data-nav="import">Open Import / Feed</button>'
       });
     }
@@ -1506,7 +1507,7 @@
 
   function pasteHelpMarkup() {
     if (ui.pasteFormat === 'json') {
-      return 'Accepts one digest, an array of digests, or a feed with a <code>repos</code> array. Videos are optional.';
+      return 'Accepts one digest, an array of digests, or a feed with a <code>repos</code> array. Add YouTube roundups as <code>videos</code> in JSON; the daily GitHub feed publishes repos only.';
     }
     return 'Use tier headings such as <code>## Try Today</code>. Wrap each repo as <code>owner/repo</code> and add one per line. Optional labels fill the card: <code>Background:</code>, <code>Problem solved:</code>, <code>Install:</code>, and <code>Judgement:</code>.';
   }
@@ -1551,7 +1552,7 @@
   function renderLiveFeedPanel() {
     return '<section class="panel" id="live-feed-panel" aria-labelledby="live-feed-heading">' +
       '<div class="panel-head"><span class="panel-icon">' + icon('globe') + '</span><div><h3 id="live-feed-heading">Live feed</h3>' +
-      '<p>Point RepoDigest at a raw public JSON file. It checks on every load and merges new repos and videos without duplicates.</p></div></div>' +
+      '<p>Point RepoDigest at a raw public JSON file. It checks on every load and merges new repos and any videos in the feed without duplicates.</p></div></div>' +
       '<form id="live-feed-form" novalidate>' +
       '<label class="field-label" for="feed-url">Feed URL</label>' +
       '<div class="field-row"><input class="text-input" id="feed-url" name="feed-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://gist.githubusercontent.com/.../raw/digest.json" value="' + esc(state.liveFeedUrl) + '" aria-describedby="feed-url-help">' +

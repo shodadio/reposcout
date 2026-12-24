@@ -2,8 +2,9 @@
 (function (root) {
   'use strict';
 
-  function repo(name, tier, date, background, problem_solved, install_ease, install_note, judgement, source_video_url) {
+  function repo(name, tier, date, background, problem_solved, install_ease, install_note, judgement, source_video_url, default_branch) {
     var base = 'https://github.com/' + name;
+    var branch = default_branch || 'main';
     return {
       id: name.toLowerCase() + '-' + date,
       name: name,
@@ -17,7 +18,7 @@
       github_url: base,
       readme_url: base + '#readme',
       download_url: base + '/releases/latest',
-      zip_url: base + '/archive/refs/heads/main.zip',
+      zip_url: base + '/archive/refs/heads/' + branch + '.zip',
       source_video_url: source_video_url || ''
     };
   }
