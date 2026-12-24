@@ -1187,6 +1187,7 @@ code {
 .action-btn.is-archived { background: var(--surface-2); color: var(--ink-2); }
 .action-btn.has-note { background: var(--note-bg); color: var(--note-text); }
 .action-btn.is-pinned { background: var(--accent); color: #3D3109; }
+.action-btn.action-danger:hover { background: var(--danger-soft); color: var(--danger); }
 .pin-mark {
   display: inline-flex;
   align-items: center;
@@ -1376,7 +1377,9 @@ code {
 [data-theme="dark"] .settings-opt.is-active { background: rgba(255, 255, 255, .1); color: var(--ink); }
 .settings-category-help { display: block; max-width: none; margin-bottom: 6px; text-align: left; }
 .settings-category-row { padding: 4px 0; }
-.settings-category-input { width: 100%; }
+.settings-category-input { flex: 1; min-width: 0; width: auto; }
+.category-delete { flex: none; width: 34px; height: 34px; border-radius: 10px; color: var(--muted); }
+.category-delete:hover { color: var(--danger); border-color: var(--danger); }
 
 .video-day + .video-day { margin-top: 30px; }
 .video-day-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 11px; padding: 0 2px; }

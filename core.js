@@ -133,11 +133,10 @@
     return key;
   }
 
-  /* Built-in categories keep their order; saved names win, and unknown names are added. */
+  /* A saved list is authoritative, so a removed category stays removed; no list falls back to defaults. */
   function normalizeCategories(raw) {
-    var list = defaultCategories();
+    var list = [];
     var index = {};
-    list.forEach(function (cat, i) { index[cat.key] = i; });
     function add(item, fallbackKey) {
       if (!isObject(item)) return;
       var key = slugCategory(item.key || fallbackKey || item.label || '');
@@ -154,6 +153,7 @@
     }
     if (Array.isArray(raw)) raw.forEach(function (item) { add(item, ''); });
     else if (isObject(raw)) Object.keys(raw).forEach(function (key) { add(raw[key], key); });
+    if (!list.length) return defaultCategories();
     return list;
   }
 

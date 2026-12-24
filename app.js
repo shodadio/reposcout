@@ -80,6 +80,7 @@
     sort: '<path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/>',
     pin: '<path d="M12 17v5"/><path d="M9 11V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6l2 3v1H7v-1z"/>',
     gear: '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7V20a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    trash: '<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M10 11v6M14 11v6"/>',
     lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     check: '<path d="m5 12 4.5 4.5L19 7"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -145,6 +146,12 @@
     var days = Math.floor(hours / 24);
     if (days < 14) return days + ' ' + plural(days, 'day') + ' ago';
     return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(stamp));
+  }
+
+  function formatDateTime(iso) {
+    var stamp = Date.parse(iso || '');
+    if (isNaN(stamp)) return '';
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(stamp));
   }
 
   function searchKey(value) {
@@ -411,7 +418,7 @@
       return { key: 'syncing', long: 'Syncing\u2026', short: 'Syncing\u2026', title: 'Checking your live feed', headerLabel: 'Syncing\u2026', bannerButton: 'Syncing\u2026', bannerTitle: 'Syncing your live feed\u2026', bannerDetail: 'New repos and roundups merge without duplicates.', bannerIcon: 'sync', bannerIconClass: 'is-spinning' };
     }
     if (syncStatus === 'synced') {
-      return { key: 'synced', long: 'Synced', short: 'Synced', title: state.lastSyncedAt ? 'Last synced ' + timeAgo(state.lastSyncedAt) : 'Synced with your live feed', headerLabel: 'Sync now', bannerButton: 'Sync again', bannerTitle: 'Synced with your live feed.', bannerDetail: state.lastSyncedAt ? 'Last checked ' + timeAgo(state.lastSyncedAt) + '.' : 'Your feed is up to date.', bannerIcon: 'check', bannerIconClass: '' };
+      return { key: 'synced', long: 'Synced', short: 'Synced', title: state.lastSyncedAt ? 'Last synced ' + formatDateTime(state.lastSyncedAt) : 'Synced with your live feed', headerLabel: 'Sync now', bannerButton: 'Sync again', bannerTitle: 'Synced with your live feed.', bannerDetail: state.lastSyncedAt ? 'Last checked ' + formatDateTime(state.lastSyncedAt) + '.' : 'Your feed is up to date.', bannerIcon: 'check', bannerIconClass: '' };
     }
     if (hasUrl && syncStatus === 'offline') {
       return { key: 'offline', long: 'Offline / Built-in digests', short: 'Offline', title: syncError ? 'Live feed offline. ' + syncError : 'Live feed unreachable. Saved and built-in digests are showing.', headerLabel: 'Sync now', bannerButton: 'Try again', bannerTitle: 'The live feed is offline.', bannerDetail: 'Using built-in and saved digests. ' + (syncError || 'Check the feed URL in Import / Feed.'), bannerIcon: 'alert', bannerIconClass: '' };
@@ -1010,6 +1017,7 @@
       '<button type="button" class="action-btn' + (noteOpen || hasNote ? ' has-note' : '') + '" data-action="toggle-note" data-id="' + id + '" aria-expanded="' + noteOpen + '"' + (noteOpen ? ' aria-controls="note-panel-' + id + '"' : '') + ' title="' + (noteOpen ? 'Hide personal note' : (hasNote ? 'Edit personal note' : 'Add a personal note')) + '">' + icon('note') + '<span>Note</span>' + (hasNote && !noteOpen ? '<span class="note-dot" aria-hidden="true"></span>' : '') + '</button>' +
       '<button type="button" class="action-btn' + (pinned ? ' is-pinned' : '') + '" data-action="pin" data-id="' + id + '" aria-pressed="' + pinned + '" title="' + (pinned ? 'Unpin this repo' : 'Pin to the top of its tier') + '">' + icon('pin') + '<span>' + (pinned ? 'Unpin' : 'Pin') + '</span></button>' +
       (repo.github_url ? '<button type="button" class="action-btn" data-action="copy-link" data-id="' + id + '" title="Copy the GitHub link" aria-label="Copy the GitHub link for ' + esc(repo.name) + '">' + icon('copy') + '<span>Copy link</span></button>' : '') +
+      '<button type="button" class="action-btn action-danger" data-action="delete-repo" data-id="' + id + '" title="Delete this repo from your dashboard" aria-label="Delete ' + esc(repo.name) + '">' + icon('trash') + '<span>Delete</span></button>' +
       '</div>' +
       (noteOpen ? notePanel : noteClosed) + '</article>';
   }
@@ -1635,14 +1643,56 @@
   /* ---------- Settings screen ---------- */
 
   function categoryRowsMarkup() {
+    var canDelete = TIER_ORDER.length > 1;
     return TIER_ORDER.map(function (key) {
       var def = TIERS[key];
       var id = 'category-' + key;
       return '<div class="settings-row settings-category-row">' +
         '<label class="sr-only" for="' + esc(id) + '">Category name for ' + esc(def.label) + '</label>' +
         '<input class="control settings-category-input" id="' + esc(id) + '" type="text" data-category-input="' + esc(key) + '" value="' + esc(def.label) + '" maxlength="48" autocomplete="off" spellcheck="false">' +
+        '<button type="button" class="icon-btn category-delete" data-action="delete-category" data-id="' + esc(key) + '" aria-label="Delete ' + esc(def.label) + '" title="Delete ' + esc(def.label) + '"' + (canDelete ? '' : ' disabled') + '>' + icon('trash') + '</button>' +
         '</div>';
     }).join('');
+  }
+
+  function deleteCategory(key) {
+    if (!state || !Array.isArray(state.categories)) return;
+    if (state.categories.length <= 1) {
+      showToast('Keep at least one category.', true);
+      return;
+    }
+    var index = -1;
+    for (var i = 0; i < state.categories.length; i += 1) {
+      if (state.categories[i].key === key) { index = i; break; }
+    }
+    if (index === -1) return;
+    var fallbackKey = '';
+    for (var j = 0; j < state.categories.length; j += 1) {
+      if (state.categories[j].key === 'intellectually-interesting' && state.categories[j].key !== key) {
+        fallbackKey = 'intellectually-interesting';
+        break;
+      }
+    }
+    if (!fallbackKey) {
+      for (var k = 0; k < state.categories.length; k += 1) {
+        if (state.categories[k].key !== key) { fallbackKey = state.categories[k].key; break; }
+      }
+    }
+    if (!fallbackKey) return;
+    var removedLabel = state.categories[index].label;
+    state.categories.splice(index, 1);
+    state.repos.forEach(function (repo) {
+      if (repo.tier === key) repo.tier = fallbackKey;
+    });
+    if (ui.tier === key) ui.tier = 'all';
+    if (ui.weeklyTier === key) ui.weeklyTier = 'all';
+    var fallbackLabel = fallbackKey;
+    for (var m = 0; m < state.categories.length; m += 1) {
+      if (state.categories[m].key === fallbackKey) { fallbackLabel = state.categories[m].label; break; }
+    }
+    saveState();
+    renderMain();
+    showToast(removedLabel + ' deleted. Its repos moved to ' + fallbackLabel + '.');
   }
 
   function saveCategoryName(key, value) {
@@ -1671,7 +1721,7 @@
       var active = themePreference() === option.key;
       return '<button type="button" class="settings-opt' + (active ? ' is-active' : '') + '" data-action="set-theme" data-theme="' + option.key + '" aria-pressed="' + active + '">' + esc(option.label) + '</button>';
     }).join('');
-    var feedStatus = info.long + (state.lastSyncedAt ? ' \u00b7 ' + timeAgo(state.lastSyncedAt) : '');
+    var feedStatus = info.long + (state.lastSyncedAt ? ' \u00b7 ' + formatDateTime(state.lastSyncedAt) : '');
 
     return pageIntro('Settings.', 'The knobs for this desk, gathered in one place. They stay on your phone.') +
       '<div class="settings">' +
@@ -1819,6 +1869,38 @@
     renderShell();
     renderMain();
     showToast('Restored to the Daily Feed.');
+  }
+
+  var lastDeleted = null;
+
+  function deleteRepo(id) {
+    var repo = findRepo(id);
+    if (!repo) return;
+    var index = state.repos.indexOf(repo);
+    lastDeleted = { repo: Object.assign({}, repo), index: index };
+    if (ui.openNotes.has(repo.id)) ui.openNotes.delete(repo.id);
+    state.repos.splice(index, 1);
+    saveState();
+    renderShell();
+    renderMain();
+    var main = $('main');
+    if (main) {
+      try { main.focus({ preventScroll: true }); } catch (error) { /* focus is optional */ }
+    }
+    showToast(repo.name + ' deleted.', false, { label: 'Undo', action: 'undo-delete', id: repo.id });
+  }
+
+  function undoDeleteRepo(id) {
+    if (!lastDeleted || lastDeleted.repo.id !== id) return;
+    if (findRepo(id)) return;
+    var entry = lastDeleted;
+    lastDeleted = null;
+    var at = Math.min(entry.index, state.repos.length);
+    state.repos.splice(at, 0, entry.repo);
+    saveState();
+    renderShell();
+    renderMain();
+    showToast('Restored ' + entry.repo.name + '.');
   }
 
   function togglePin(id) {
@@ -1990,6 +2072,8 @@
     if (action === 'toggle-note') { toggleNote(id); return; }
     if (action === 'pin') { togglePin(id); return; }
     if (action === 'copy-link') { copyRepoLink(id); return; }
+    if (action === 'delete-repo') { deleteRepo(id); return; }
+    if (action === 'undo-delete') { undoDeleteRepo(id); return; }
     if (action === 'view-digest') {
       var date = Core.normalizeDate(el.getAttribute('data-date') || '') || ui.selectedDate;
       ui.selectedDate = date || 'all';
@@ -2021,6 +2105,7 @@
     if (action === 'clear-feed-url') { disconnectFeed(); return; }
     if (action === 'export-backup') { exportBackup(); return; }
     if (action === 'export-notes') { exportNotes(); return; }
+    if (action === 'delete-category') { deleteCategory(id); return; }
   }
 
   /* ---------- Paste and manual add submissions ---------- */
