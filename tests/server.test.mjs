@@ -24,6 +24,9 @@ test('preview server serves app files and blocks extra and hidden files', async 
   assert.equal(await request(port, '/'), 200);
   assert.equal(await request(port, '/app.js'), 200);
   assert.equal(await request(port, '/feed/latest.json'), 200);
+  assert.equal(await request(port, '/favicon.png'), 200);
+  assert.equal(await request(port, '/apple-touch-icon.png'), 200);
+  assert.equal(await request(port, '/src/haptics.js'), 200);
   assert.equal(await request(port, '/package.json'), 404);
   assert.equal(await request(port, '/tests/core.test.mjs'), 404);
   assert.equal(await request(port, '/.git/config'), 403);
