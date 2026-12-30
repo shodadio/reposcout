@@ -31,7 +31,11 @@ Optional environment variables:
 - `GITHUB_TOKEN` avoids the anonymous GitHub API rate limit.
 - `DIGEST_DATE=YYYY-MM-DD` chooses the digest date.
 
-The daily generator publishes GitHub repos only. YouTube roundups are manual: add them as `videos` in a JSON digest through **Import / Feed**. The built-in starter data includes sample roundups.
+The daily generator publishes GitHub repos only. The built-in starter data includes sample repos for first launch.
+
+Candidates come from several keyless sources, each with its own timeout and soft failure: the GitHub search API (new and rising, recent momentum), Hacker News stories linking an exact GitHub repo (Algolia API, 30+ points, last 48 h), and the GitHub Trending page for the day. Each candidate carries its `sources`, `signals`, a `why` line with its time window, a short `verdict` and `evidence` read from the repo (licence, stars, open issues, last push, latest release, one whitelisted install line from the README); the feed holds at most 24 candidates per day. A capped per-candidate lookup against `formulae.brew.sh` adds a matched formula's 30-day install count as a Homebrew signal, shown in the why line as "12k installs / 30d".
+
+`feed/latest.json` carries today's edition plus a `feeds` array of the previous editions from the last 14 days (kept in `feed/history.json`), so any sync fills in days this browser missed.
 
 ## Local data
 

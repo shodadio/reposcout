@@ -138,3 +138,14 @@ test('migrateFeedUrl replaces only the old default feed URL', function () {
   assert.equal(Core.migrateFeedUrl('https://example.com/feed.json', newUrl), 'https://example.com/feed.json');
   assert.equal(Core.migrateFeedUrl('', newUrl), '');
 });
+
+test('normalized repos keep the Homebrew install signal and why line', function () {
+  const repo = Core.normalizeRepo({
+    name: 'acme/tool',
+    date: '2026-12-22',
+    signals: { stars: 120, homebrewInstalls: 12000 },
+    why: '12k installs / 30d'
+  });
+  assert.equal(repo.signals.homebrewInstalls, 12000);
+  assert.equal(repo.why, '12k installs / 30d');
+});

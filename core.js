@@ -55,6 +55,69 @@
     return text(value).replace(/\r\n?/g, '\n').trim();
   }
 
+  function cleanList(value, maxItems, maxLength) {
+    if (!Array.isArray(value)) return [];
+    var out = [];
+    for (var i = 0; i < value.length && out.length < maxItems; i += 1) {
+      var item = cleanText(value[i]);
+      if (item) out.push(item.slice(0, maxLength));
+    }
+    return out;
+  }
+
+  var SIGNAL_KEYS = ['stars', 'starsToday', 'trendingRank', 'hnPoints', 'hnComments', 'hnAgeHours', 'homebrewInstalls'];
+
+  function cleanSignals(value) {
+    var out = {};
+    if (!isObject(value)) return out;
+    SIGNAL_KEYS.forEach(function (key) {
+      var raw = value[key];
+      if (raw === null || raw === undefined || raw === '') return;
+      var number = Number(raw);
+      if (Number.isFinite(number)) out[key] = number;
+    });
+    return out;
+  }
+
+  function cleanScore(value) {
+    if (value === null || value === undefined || value === '') return null;
+    var number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function cleanKeywords(value) {
+    if (!Array.isArray(value)) return [];
+    var out = [];
+    value.forEach(function (item) {
+      var raw = cleanText(item).toLowerCase().replace(/\s+/g, ' ');
+      if (!raw) return;
+      var isTopic = raw.indexOf('topic:') === 0;
+      var body = isTopic ? raw.slice(6).trim() : raw;
+      if (body.length < 2 || body.length > 40) return;
+      var keyword = isTopic ? 'topic:' + body : body;
+      if (out.indexOf(keyword) === -1 && out.length < 12) out.push(keyword);
+    });
+    return out;
+  }
+
+  function cleanFrozenPicks(value) {
+    var out = {};
+    if (!isObject(value)) return out;
+    Object.keys(value).forEach(function (date) {
+      var cleanDate = normalizeDate(date);
+      if (!cleanDate || !Array.isArray(value[date])) return;
+      var list = [];
+      value[date].forEach(function (entry) {
+        if (!isObject(entry)) return;
+        var id = cleanText(entry.id).slice(0, 80);
+        if (!id || list.length >= 5) return;
+        list.push({ id: id, score: Number.isFinite(Number(entry.score)) ? Number(entry.score) : 0 });
+      });
+      if (list.length) out[cleanDate] = list;
+    });
+    return out;
+  }
+
   function pad(number) {
     return number < 10 ? '0' + number : String(number);
   }
@@ -292,6 +355,14 @@
       saved: raw.saved === true || raw.saved === 'true',
       archived: raw.archived === true || raw.archived === 'true',
       pinned: raw.pinned === true || raw.pinned === 'true',
+      topics: cleanList(raw.topics, 12, 32).map(function (topic) { return topic.toLowerCase(); }),
+      language: cleanText(raw.language).slice(0, 40),
+      sources: cleanList(raw.sources, 6, 32),
+      signals: cleanSignals(raw.signals),
+      evidence: cleanList(raw.evidence, 8, 140),
+      why: cleanText(raw.why).slice(0, 120),
+      verdict: cleanText(raw.verdict).slice(0, 200),
+      score: cleanScore(raw.score),
       note: typeof raw.note === 'string' ? raw.note : (typeof raw.personal_note === 'string' ? raw.personal_note : (typeof raw.notes === 'string' ? raw.notes : ''))
     };
   }
@@ -536,6 +607,8 @@
       theme: 'light',
       lastSyncedAt: null,
       categories: defaultCategories(),
+      keywords: [],
+      frozen: {},
       ui: { roundupsOpen: true }
     };
   }
@@ -585,6 +658,7 @@
       if (typeof raw.ui.tab === 'string') ui.tab = raw.ui.tab;
       if (typeof raw.ui.tier === 'string') ui.tier = raw.ui.tier;
       if (typeof raw.ui.date === 'string') ui.date = raw.ui.date;
+      if (typeof raw.ui.ignorePlatforms === 'boolean') ui.ignorePlatforms = raw.ui.ignorePlatforms;
     }
     if (typeof raw.tab === 'string' && !ui.tab) ui.tab = raw.tab;
 
@@ -597,6 +671,8 @@
       theme: theme,
       lastSyncedAt: normalizeIsoDate(raw.lastSyncedAt || raw.lastSynced || raw.last_sync || '') || null,
       categories: categories,
+      keywords: cleanKeywords(raw.keywords),
+      frozen: cleanFrozenPicks(raw.frozen),
       ui: ui
     };
   }
@@ -618,6 +694,8 @@
       theme: clean.theme,
       lastSyncedAt: clean.lastSyncedAt,
       categories: clean.categories,
+      keywords: clean.keywords,
+      frozen: clean.frozen,
       ui: clean.ui
     };
   }
@@ -638,10 +716,16 @@
       return recent(repo) || repo.liked || repo.saved || repo.archived || repo.pinned || (repo.note && repo.note.trim());
     });
     var keptDates = new Set(keptRepos.map(function (repo) { return repo.date; }));
+    var frozen = isObject(state.frozen) ? state.frozen : {};
+    var keptFrozen = {};
+    Object.keys(frozen).forEach(function (date) {
+      if (date >= cutoff || keptDates.has(date)) keptFrozen[date] = frozen[date];
+    });
     return Object.assign({}, state, {
       digests: digests.filter(function (digest) { return recent(digest) || keptDates.has(digest.date); }),
       repos: keptRepos,
-      videos: videos.filter(recent)
+      videos: videos.filter(recent),
+      frozen: keptFrozen
     });
   }
 
@@ -838,9 +922,7 @@
     DEFAULT_TITLE: DEFAULT_TITLE,
     TIER_ORDER: TIER_ORDER,
     TIERS: TIERS,
-    defaultCategories: defaultCategories,
     normalizeCategories: normalizeCategories,
-    slugCategory: slugCategory,
     EASES: EASES,
     SORTS: SORTS,
     DEFAULT_COPY: DEFAULT_COPY,

@@ -6,7 +6,15 @@ import {
   buildRepoEntry,
   selectRepos,
   recentExcluded,
-  nextHistory
+  nextHistory,
+  trimArchive,
+  parseGitHubRepoUrl,
+  parseTrendingHtml,
+  installLineFromReadme,
+  homebrewLookupName,
+  matchHomebrewFormula,
+  homebrewInstallsFromFormula,
+  applyHomebrewSignal
 } from '../scripts/generate-digest.mjs';
 
 const baseItem = {
@@ -90,4 +98,86 @@ test('date history excludes recent picks and prunes old entries', function () {
   assert.equal(next['boundary/repo'], '2026-11-07');
   assert.equal(next['today/repo'], undefined);
   assert.deepEqual(Object.keys(next), Object.keys(next).slice().sort());
+});
+
+test('rolling archive keeps one digest per recent day, newest first', function () {
+  const digests = [
+    { digest_date: '2026-12-20', title: 'Older', repos: [{ name: 'a/b' }] },
+    { digest_date: '2026-12-22', title: 'Second', repos: [{ name: 'c/d' }] },
+    { digest_date: '2026-12-22', title: 'Duplicate', repos: [{ name: 'e/f' }] },
+    { digest_date: '2026-12-01', title: 'Outside window', repos: [{ name: 'g/h' }] },
+    { digest_date: 'bad-date', title: 'Invalid', repos: [] }
+  ];
+  const kept = trimArchive(digests, '2026-12-22');
+  assert.deepEqual(kept.map(function (digest) { return digest.digest_date; }), ['2026-12-22', '2026-12-20']);
+  assert.equal(kept[0].title, 'Second');
+});
+
+test('source parsers keep only exact repo URLs, trending rows and whitelisted install lines', function () {
+  assert.equal(parseGitHubRepoUrl('https://github.com/acme/tool'), 'acme/tool');
+  assert.equal(parseGitHubRepoUrl('https://www.github.com/acme/tool/'), 'acme/tool');
+  assert.equal(parseGitHubRepoUrl('https://github.com/acme/tool.git'), 'acme/tool');
+  assert.equal(parseGitHubRepoUrl('https://github.com/acme/tool/tree/main'), '');
+  assert.equal(parseGitHubRepoUrl('https://gist.github.com/acme/abc123'), '');
+  assert.equal(parseGitHubRepoUrl('https://example.com/acme/tool'), '');
+
+  const trending = parseTrendingHtml(
+    '<article class="Box-row"><h2><a href="/acme/tool">acme / tool</a></h2><span>1,234 stars today</span></article>' +
+    '<article class="Box-row"><h2><a href="/other/lib">other / lib</a></h2></article>'
+  );
+  assert.deepEqual(trending, [
+    { fullName: 'acme/tool', rank: 1, starsToday: 1234 },
+    { fullName: 'other/lib', rank: 2, starsToday: 0 }
+  ]);
+
+  assert.equal(installLineFromReadme('# Tool\n\n```sh\n$ brew install acme-tool\n```\n'), 'brew install acme-tool');
+  assert.equal(installLineFromReadme('Run `rm -rf /` at your own risk'), '');
+  assert.equal(installLineFromReadme('npm install -g acme-tool'), 'npm install -g acme-tool');
+
+  const candidate = normalizeCandidate(baseItem, '2026-12-22', {
+    sources: ['hacker-news', 'trending'],
+    trending: { rank: 3, starsToday: 900 },
+    hackerNews: { points: 560, comments: 140, ageHours: 6 }
+  });
+  assert.ok(candidate);
+  assert.match(candidate.why, /Trending #3 today/);
+  assert.match(candidate.why, /560 pts on HN/);
+  assert.match(candidate.verdict, /GitHub Trending/);
+  assert.deepEqual(candidate.sources.slice().sort(), ['github-search', 'hacker-news', 'trending']);
+  const entry = buildRepoEntry(candidate, '2026-12-22');
+  assert.ok(entry.signals.trendingRank === 3 && entry.signals.hnPoints === 560);
+  assert.ok(typeof entry.score === 'number');
+  assert.ok(Array.isArray(entry.evidence));
+});
+
+test('homebrew signal matches the formula repo and adds 30-day installs to the why line', function () {
+  assert.equal(homebrewLookupName('BurntSushi/ripgrep'), 'ripgrep');
+  const formula = {
+    name: 'tool',
+    homepage: 'https://example.com/tool',
+    urls: { stable: { url: 'https://github.com/acme/tool/archive/refs/tags/v1.0.tar.gz' } },
+    analytics: { install: { '30d': { tool: 11800, 'tool --HEAD': 200 } } }
+  };
+  assert.equal(matchHomebrewFormula(formula, 'acme/tool'), true);
+  assert.equal(matchHomebrewFormula(formula, 'other/tool'), false);
+  assert.equal(homebrewInstallsFromFormula(formula), 12000);
+
+  const candidate = normalizeCandidate(baseItem, '2026-12-22');
+  assert.equal(applyHomebrewSignal(candidate, formula), true);
+  assert.equal(candidate.signals.homebrewInstalls, 12000);
+  assert.match(candidate.why, /12k installs \/ 30d/);
+  assert.equal(buildRepoEntry(candidate, '2026-12-22').signals.homebrewInstalls, 12000);
+
+  const other = normalizeCandidate(baseItem, '2026-12-22');
+  const otherFormula = { name: 'tool', homepage: 'https://github.com/other/tool', analytics: formula.analytics };
+  assert.equal(applyHomebrewSignal(other, otherFormula), false);
+  assert.equal(other.signals.homebrewInstalls, undefined);
+  assert.doesNotMatch(other.why, /installs/);
+
+  const busy = normalizeCandidate(baseItem, '2026-12-22', {
+    trending: { rank: 3, starsToday: 900 },
+    hackerNews: { points: 560, comments: 140, ageHours: 6 }
+  });
+  applyHomebrewSignal(busy, formula);
+  assert.match(busy.why, /12k installs \/ 30d/);
 });

@@ -16,8 +16,30 @@ const HISTORY_FILE = path.join(ROOT, 'feed/history.json');
 const TITLE = 'Daily GitHub Repo Roundup';
 const TIER_ORDER = ['try-today', 'wait-for-tinkering', 'intellectually-interesting', 'impractical'];
 const LIMIT = 8;
+const POOL_LIMIT = 24;
 const HISTORY_DAYS = 45;
 const KEEP_HISTORY_DAYS = 365;
+const ARCHIVE_DAYS = 14;
+const GITHUB_TIMEOUT_MS = 15000;
+const SOURCE_TIMEOUT_MS = 12000;
+const HN_MIN_POINTS = 30;
+const HN_WINDOW_HOURS = 48;
+const HN_LIMIT = 20;
+const TRENDING_URL = 'https://github.com/trending?since=daily&spoken_language_code=en';
+const HOMEBREW_FORMULA_BASE = 'https://formulae.brew.sh/api/formula/';
+const HOMEBREW_TIMEOUT_MS = 5000;
+const HOMEBREW_MAX_LOOKUPS = 24;
+const HOMEBREW_CONCURRENCY = 8;
+const INSTALL_PREFIXES = [
+  /^brew install\s+\S/i,
+  /^npm (?:install|i)\s+(?:-g|--global)\s+\S/i,
+  /^npx\s+\S/i,
+  /^cargo install\s+\S/i,
+  /^go install\s+\S/i,
+  /^pip(?:3)? install\s+\S/i,
+  /^pipx install\s+\S/i,
+  /^docker run\s+\S/i
+];
 const SEARCH_PAGE_SIZE = 100;
 const REPO_NAME = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
@@ -73,13 +95,6 @@ const PROBLEM_COPY = {
   ai: 'Making sense of fast-moving AI tools without buying into every demo or locking work into a closed platform.',
   code: 'Working on code, tooling, or a new language without adding another fragile layer to the stack.',
   other: 'A focused project with one clear idea; check whether it fits your own routine.'
-};
-
-const JUDGEMENT_OPENERS = {
-  'try-today': 'Try it today.',
-  'wait-for-tinkering': 'Wait for tinkering.',
-  'intellectually-interesting': 'Worth knowing, not installing.',
-  'impractical': 'Impractical for a busy desk.'
 };
 
 const BROWSER_TOPICS = ['browser-extension', 'chrome-extension', 'firefox-extension'];
@@ -178,8 +193,9 @@ function subjectFor(candidate) {
   return candidate.ai ? 'ai' : 'other';
 }
 
-/* Turn one GitHub search result into a scored candidate. Returns null for repos we cannot use. */
-export function normalizeCandidate(item, digestDate) {
+/* Turn one GitHub search result into a scored candidate. Returns null for repos we cannot use.
+   `extra` carries signals from other sources (Hacker News story, Trending position, source names). */
+export function normalizeCandidate(item, digestDate, extra) {
   if (!item || typeof item !== 'object') return null;
   const fullName = String(item.full_name || '').trim();
   if (!REPO_NAME.test(fullName)) return null;
@@ -231,9 +247,30 @@ export function normalizeCandidate(item, digestDate) {
   else if (tinker) tier = 'wait-for-tinkering';
 
   /* Rank by reach and growth speed only. No random terms and no tier bonus. */
-  const score = Math.log10(stars + 10) + Math.min(stars / ageDays, 100) / 200;
+  let score = Math.log10(stars + 10) + Math.min(stars / ageDays, 100) / 200;
 
-  return {
+  const external = extra && typeof extra === 'object' ? extra : {};
+  const sources = Array.from(new Set((Array.isArray(external.sources) ? external.sources : []).concat(['github-search'])))
+    .filter(function (value) { return typeof value === 'string' && value; });
+  const signals = { stars: stars };
+  if (external.trending && Number.isFinite(Number(external.trending.rank))) {
+    signals.trendingRank = Math.max(1, Math.round(Number(external.trending.rank)));
+    if (Number.isFinite(Number(external.trending.starsToday))) signals.starsToday = Math.max(0, Math.round(Number(external.trending.starsToday)));
+    score += Math.max(0, 30 - Math.min(30, signals.trendingRank)) / 10 + Math.min(signals.starsToday || 0, 2000) / 1000;
+  }
+  if (external.hackerNews && Number.isFinite(Number(external.hackerNews.points))) {
+    signals.hnPoints = Math.max(0, Math.round(Number(external.hackerNews.points)));
+    if (Number.isFinite(Number(external.hackerNews.comments))) signals.hnComments = Math.max(0, Math.round(Number(external.hackerNews.comments)));
+    if (Number.isFinite(Number(external.hackerNews.ageHours))) signals.hnAgeHours = Math.max(0, Math.round(Number(external.hackerNews.ageHours)));
+    score += Math.min(signals.hnPoints, 1000) / 200;
+  }
+
+  const license = item.license && typeof item.license.spdx_id === 'string' &&
+    item.license.spdx_id !== 'NOASSERTION' && item.license.spdx_id ? item.license.spdx_id : '';
+  const openIssues = Number.isFinite(Number(item.open_issues_count)) ? Math.max(0, Math.round(Number(item.open_issues_count))) : null;
+  const pushedAt = validDate(String(item.pushed_at || '').slice(0, 10)) || '';
+
+  const candidate = {
     fullName: fullName,
     name: name,
     owner: fullName.split('/')[0].toLowerCase(),
@@ -249,8 +286,170 @@ export function normalizeCandidate(item, digestDate) {
     ai: ai,
     hasDocker: hasDocker,
     selfHosted: selfHosted,
-    score: score
+    license: license,
+    openIssues: openIssues,
+    pushedAt: pushedAt,
+    score: score,
+    sources: sources,
+    signals: signals
   };
+  candidate.why = whyFor(signals, ageDays);
+  candidate.verdict = verdictFor(signals, ageDays);
+  return candidate;
+}
+
+function formatCount(value) {
+  const number = Math.max(0, Math.round(Number(value) || 0));
+  if (number >= 1000000) return (number / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (number >= 1000) return (number / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+  return String(number);
+}
+
+function ageLabel(hours) {
+  const safe = Math.max(0, Number(hours) || 0);
+  if (safe < 1) return 'just now';
+  if (safe < 24) return Math.max(1, Math.round(safe)) + 'h ago';
+  return Math.round(safe / 24) + 'd ago';
+}
+
+/* One short line naming the strongest signal and its window. */
+function whyFor(signals, ageDays) {
+  const parts = [];
+  if (signals.trendingRank) {
+    parts.push('Trending #' + signals.trendingRank + ' today' + (signals.starsToday ? ' · ' + formatCount(signals.starsToday) + ' stars today' : ''));
+  }
+  if (signals.hnPoints) parts.push(signals.hnPoints + ' pts on HN · ' + ageLabel(signals.hnAgeHours));
+  const homebrewPart = signals.homebrewInstalls ? formatCount(signals.homebrewInstalls) + ' installs / 30d' : '';
+  if (homebrewPart) parts.push(homebrewPart);
+  if (!parts.length) {
+    if (ageDays <= 20) parts.push('New on GitHub · ' + formatCount(signals.stars) + ' stars');
+    else parts.push('Active · ' + formatCount(signals.stars) + ' stars');
+  }
+  const shown = parts.slice(0, 2);
+  if (homebrewPart && shown.indexOf(homebrewPart) === -1) {
+    shown[Math.min(shown.length, 1)] = homebrewPart;
+  }
+  return shown.join(' · ');
+}
+
+/* A short verdict, only ever backed by a real signal. */
+function verdictFor(signals, ageDays) {
+  if (signals.trendingRank) {
+    return 'On GitHub Trending today at #' + signals.trendingRank +
+      (signals.starsToday ? ', ' + formatCount(signals.starsToday) + ' new stars so far.' : '.');
+  }
+  if (signals.hnPoints) {
+    return 'Getting attention on Hacker News: ' + signals.hnPoints + ' points' +
+      (signals.hnComments ? ', ' + signals.hnComments + ' comments' : '') + '.';
+  }
+  if (ageDays <= 20) {
+    return 'New on GitHub: ' + formatCount(signals.stars) + ' stars in its first ' + ageDays + (ageDays === 1 ? ' day.' : ' days.');
+  }
+  return 'Steady and active: ' + formatCount(signals.stars) + ' stars.';
+}
+
+export function homebrewLookupName(fullName) {
+  const repo = String(fullName || '').trim().split('/')[1] || '';
+  const lower = repo.toLowerCase();
+  return /^[a-z0-9][a-z0-9._-]{0,63}$/.test(lower) ? lower : '';
+}
+
+function githubRepoInUrl(value) {
+  let url;
+  try {
+    url = new URL(String(value || '').trim());
+  } catch (error) {
+    return '';
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (host !== 'github.com') return '';
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (parts.length < 2) return '';
+  const fullName = parts[0] + '/' + parts[1].replace(/\.git$/i, '');
+  return REPO_NAME.test(fullName) ? fullName.toLowerCase() : '';
+}
+
+export function matchHomebrewFormula(formula, fullName) {
+  if (!formula || typeof formula !== 'object') return false;
+  const target = String(fullName || '').trim().toLowerCase();
+  if (!REPO_NAME.test(target)) return false;
+  const urls = [formula.homepage];
+  if (formula.urls && typeof formula.urls === 'object') {
+    ['stable', 'head'].forEach(function (key) {
+      const entry = formula.urls[key];
+      if (entry && typeof entry === 'object' && typeof entry.url === 'string') urls.push(entry.url);
+    });
+  }
+  return urls.some(function (value) { return githubRepoInUrl(value) === target; });
+}
+
+export function homebrewInstallsFromFormula(formula) {
+  const day = formula && formula.analytics && formula.analytics.install && formula.analytics.install['30d'];
+  if (!day || typeof day !== 'object') return 0;
+  let total = 0;
+  Object.keys(day).forEach(function (key) {
+    const count = Number(day[key]);
+    if (Number.isFinite(count) && count > 0) total += count;
+  });
+  return Math.round(total);
+}
+
+export function applyHomebrewSignal(candidate, formula) {
+  if (!candidate || typeof candidate !== 'object') return false;
+  if (!matchHomebrewFormula(formula, candidate.fullName)) return false;
+  const installs = homebrewInstallsFromFormula(formula);
+  if (installs <= 0) return false;
+  if (!candidate.signals || typeof candidate.signals !== 'object') candidate.signals = {};
+  candidate.signals.homebrewInstalls = installs;
+  candidate.why = whyFor(candidate.signals, candidate.ageDays);
+  return true;
+}
+
+async function mapWithConcurrency(items, limit, worker) {
+  let index = 0;
+  const workers = [];
+  const count = Math.min(Math.max(1, limit), items.length);
+  for (let i = 0; i < count; i += 1) {
+    workers.push((async function () {
+      while (index < items.length) {
+        const item = items[index];
+        index += 1;
+        await worker(item);
+      }
+    })());
+  }
+  await Promise.all(workers);
+}
+
+async function fetchHomebrewFormula(name) {
+  try {
+    const response = await fetchWithTimeout(HOMEBREW_FORMULA_BASE + encodeURIComponent(name) + '.json', {
+      headers: { 'Accept': 'application/json', 'User-Agent': 'RepoDigest-Action' }
+    }, HOMEBREW_TIMEOUT_MS);
+    if (!response.ok) return { formula: null, failed: false };
+    const body = await response.json();
+    return { formula: body && typeof body === 'object' ? body : null, failed: false };
+  } catch (error) {
+    return { formula: null, failed: true };
+  }
+}
+
+async function attachHomebrewSignals(candidates) {
+  const targets = candidates.slice()
+    .sort(function (a, b) { return b.score - a.score || a.fullName.localeCompare(b.fullName); })
+    .slice(0, HOMEBREW_MAX_LOOKUPS);
+  const cache = new Map();
+  let failures = 0;
+  await mapWithConcurrency(targets, HOMEBREW_CONCURRENCY, async function (candidate) {
+    const name = homebrewLookupName(candidate.fullName);
+    if (!name) return;
+    if (!cache.has(name)) cache.set(name, await fetchHomebrewFormula(name));
+    const result = cache.get(name);
+    if (result.failed) failures += 1;
+    if (result.formula) applyHomebrewSignal(candidate, result.formula);
+  });
+  if (failures > 0) console.warn('Warning: Homebrew lookup failed for ' + failures + ' candidate' + (failures === 1 ? '' : 's') + '.');
 }
 
 function installNoteFor(candidate) {
@@ -282,34 +481,6 @@ function installNoteFor(candidate) {
   return 'Check the README for a prebuilt release first; building from source is the fallback.';
 }
 
-function judgementFor(candidate) {
-  const parts = [JUDGEMENT_OPENERS[candidate.tier]];
-
-  if (candidate.tier === 'intellectually-interesting') {
-    if (candidate.ai) parts.push('It says more about where open AI is heading than about what your desk needs this week.');
-    else if (candidate.ageDays <= 14) parts.push('It is still very new, so check the issue tracker before you rely on it.');
-    else parts.push('Useful context for watching where this area is going.');
-    return parts.join(' ');
-  }
-
-  if (candidate.tier === 'impractical') {
-    parts.push('Follow the demos, not the install guide.');
-  } else if (candidate.ease === 'Easy') {
-    parts.push(candidate.homepage
-      ? 'There is a public site, so you can judge the interface before installing anything.'
-      : 'The first run should be light enough to fit into a lunch break.');
-  } else if (candidate.ease === 'Moderate') {
-    parts.push(candidate.hasDocker
-      ? 'Docker is part of the setup, so keep a spare afternoon for the first run.'
-      : 'Plan for some setup before you depend on it.');
-  } else {
-    parts.push('Expect a serious setup; watch the demos before you touch your own machine.');
-  }
-
-  if (candidate.ageDays <= 14) parts.push('It is still very new, so check the issue tracker before you rely on it.');
-  return parts.join(' ');
-}
-
 export function buildRepoEntry(candidate, digestDate) {
   const base = 'https://github.com/' + candidate.fullName;
   return {
@@ -321,12 +492,19 @@ export function buildRepoEntry(candidate, digestDate) {
     problem_solved: PROBLEM_COPY[subjectFor(candidate)],
     install_ease: candidate.ease,
     install_note: installNoteFor(candidate),
-    judgement: judgementFor(candidate),
     github_url: base,
     readme_url: base + '#readme',
     download_url: base + '/releases/latest',
     zip_url: base + '/archive/refs/heads/' + (candidate.defaultBranch || 'main') + '.zip',
-    source_video_url: ''
+    source_video_url: '',
+    topics: candidate.topics,
+    language: candidate.language,
+    sources: candidate.sources,
+    signals: candidate.signals,
+    why: candidate.why || '',
+    verdict: candidate.verdict || '',
+    evidence: Array.isArray(candidate.evidence) ? candidate.evidence : [],
+    score: Math.round(candidate.score * 100) / 100
   };
 }
 
@@ -395,19 +573,31 @@ function searchQueries(digestDate) {
   ];
 }
 
-async function fetchSearch(query, token) {
+async function fetchWithTimeout(url, options, timeoutMs) {
   const controller = new AbortController();
-  const timer = setTimeout(function () { controller.abort(); }, 30000);
+  const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
   try {
-    const headers = {
-      'Accept': 'application/vnd.github+json',
-      'User-Agent': 'RepoDigest-Action',
-      'X-GitHub-Api-Version': '2022-11-28'
-    };
-    if (token) headers.Authorization = 'Bearer ' + token;
+    return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function githubHeaders(token, accept) {
+  const headers = {
+    'Accept': accept || 'application/vnd.github+json',
+    'User-Agent': 'RepoDigest-Action',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  return headers;
+}
+
+async function fetchSearch(query, token) {
+  try {
     const url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(query.q) +
       '&sort=stars&order=desc&per_page=' + SEARCH_PAGE_SIZE;
-    const response = await fetch(url, { headers: headers, signal: controller.signal });
+    const response = await fetchWithTimeout(url, { headers: githubHeaders(token) }, GITHUB_TIMEOUT_MS);
     if (!response.ok) {
       let detail = '';
       try {
@@ -422,17 +612,182 @@ async function fetchSearch(query, token) {
   } catch (error) {
     if (error && error.name === 'AbortError') throw new Error('GitHub search timed out.');
     throw error;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
+/* Only an exact https://github.com/owner/repo URL counts, not /tree/, /issues/ or gists. */
+export function parseGitHubRepoUrl(value) {
+  let url;
+  try {
+    url = new URL(String(value || '').trim());
+  } catch (error) {
+    return '';
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (host !== 'github.com') return '';
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (parts.length !== 2) return '';
+  const fullName = parts[0] + '/' + parts[1].replace(/\.git$/i, '');
+  return REPO_NAME.test(fullName) ? fullName : '';
+}
+
+function repoFromText(value) {
+  const matches = String(value || '').match(/https?:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?![\w/.-])/g);
+  if (!matches) return '';
+  for (const match of matches) {
+    const fullName = parseGitHubRepoUrl(match);
+    if (fullName) return fullName;
+  }
+  return '';
+}
+
+/* Hacker News stories that link an exact GitHub repo, within the last 48 hours and at HN_MIN_POINTS. */
+async function fetchHackerNews() {
+  const since = Math.floor(Date.now() / 1000) - HN_WINDOW_HOURS * 3600;
+  const filters = encodeURIComponent('points>=' + HN_MIN_POINTS + ',created_at_i>=' + since);
+  const url = 'https://hn.algolia.com/api/v1/search_by_date?query=github.com&tags=story&numericFilters=' + filters + '&hitsPerPage=50';
+  try {
+    const response = await fetchWithTimeout(url, { headers: { 'Accept': 'application/json', 'User-Agent': 'RepoDigest-Action' } }, SOURCE_TIMEOUT_MS);
+    if (!response.ok) throw new Error('HN returned HTTP ' + response.status + '.');
+    const body = await response.json();
+    const byRepo = new Map();
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    (Array.isArray(body && body.hits) ? body.hits : []).forEach(function (hit) {
+      const fullName = parseGitHubRepoUrl(hit && hit.url) || repoFromText(hit && hit.story_text);
+      if (!fullName) return;
+      const points = Number(hit.points);
+      if (!Number.isFinite(points) || points < HN_MIN_POINTS) return;
+      const ageHours = Math.max(0, nowSeconds - Number(hit.created_at_i || nowSeconds)) / 3600;
+      if (ageHours > HN_WINDOW_HOURS) return;
+      const key = fullName.toLowerCase();
+      const existing = byRepo.get(key);
+      if (!existing || points > existing.points) {
+        byRepo.set(key, {
+          fullName: fullName,
+          points: Math.round(points),
+          comments: Number.isFinite(Number(hit.num_comments)) ? Math.max(0, Math.round(Number(hit.num_comments))) : 0,
+          ageHours: ageHours
+        });
+      }
+    });
+    return Array.from(byRepo.values()).sort(function (a, b) {
+      return b.points - a.points || a.fullName.localeCompare(b.fullName);
+    }).slice(0, HN_LIMIT);
+  } catch (error) {
+    if (error && error.name === 'AbortError') throw new Error('Hacker News timed out.');
+    throw error;
+  }
+}
+
+/* Parse github.com/trending: one entry per Box-row article, ranked in page order. */
+export function parseTrendingHtml(html) {
+  const results = [];
+  const blocks = String(html || '').split(/<article\b/).slice(1);
+  blocks.forEach(function (block) {
+    const href = /<a[^>]+href="\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)"/.exec(block);
+    if (!href) return;
+    const fullName = href[1] + '/' + href[2];
+    if (!REPO_NAME.test(fullName)) return;
+    const stars = /([\d,]+)\s+stars (?:today|this week)/.exec(block);
+    const parsedStars = stars ? Number(stars[1].replace(/,/g, '')) : NaN;
+    results.push({
+      fullName: fullName,
+      rank: results.length + 1,
+      starsToday: Number.isFinite(parsedStars) ? parsedStars : 0
+    });
+  });
+  return results;
+}
+
+async function fetchTrending() {
+  try {
+    const response = await fetchWithTimeout(TRENDING_URL, {
+      headers: { 'Accept': 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; RepoDigest-Action)' }
+    }, SOURCE_TIMEOUT_MS);
+    if (!response.ok) throw new Error('GitHub Trending returned HTTP ' + response.status + '.');
+    const parsed = parseTrendingHtml(await response.text());
+    if (!parsed.length) throw new Error('GitHub Trending markup could not be read.');
+    return parsed;
+  } catch (error) {
+    if (error && error.name === 'AbortError') throw new Error('GitHub Trending timed out.');
+    throw error;
+  }
+}
+
+async function fetchRepoMeta(fullName, token) {
+  try {
+    const response = await fetchWithTimeout('https://api.github.com/repos/' + fullName, { headers: githubHeaders(token) }, GITHUB_TIMEOUT_MS);
+    if (!response.ok) return null;
+    const body = await response.json();
+    return body && typeof body === 'object' ? body : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function fetchLatestRelease(fullName, token) {
+  try {
+    const response = await fetchWithTimeout('https://api.github.com/repos/' + fullName + '/releases/latest', { headers: githubHeaders(token) }, GITHUB_TIMEOUT_MS);
+    if (!response.ok) return null;
+    const body = await response.json();
+    const tag = cleanText(body && (body.tag_name || body.name || '')).slice(0, 40);
+    const date = validDate(String(body && (body.published_at || body.created_at) || '').slice(0, 10));
+    return tag ? { tag: tag, date: date } : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+/* First README line that starts with a whitelisted install command, at most 100 characters. */
+export function installLineFromReadme(text) {
+  const lines = String(text || '').slice(0, 20000).split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.trim()
+      .replace(/^[-*+>]\s+/, '')
+      .replace(/^\$\s+/, '')
+      .replace(/^```[a-z]*\s*/i, '')
+      .replace(/^`+|`+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!line || line.length > 100) continue;
+    if (INSTALL_PREFIXES.some(function (pattern) { return pattern.test(line); })) return line;
+  }
+  return '';
+}
+
+async function fetchReadmeInstall(fullName, token) {
+  try {
+    const response = await fetchWithTimeout('https://api.github.com/repos/' + fullName + '/readme', { headers: githubHeaders(token, 'application/vnd.github.raw') }, GITHUB_TIMEOUT_MS);
+    if (!response.ok) return '';
+    return installLineFromReadme(await response.text());
+  } catch (error) {
+    return '';
+  }
+}
+
+/* Facts read from the repo itself: evidence only, never evaluated as code. */
+async function evidenceFor(candidate, token) {
+  const evidence = [];
+  if (candidate.license) evidence.push('Licence: ' + candidate.license);
+  evidence.push('Stars: ' + candidate.stars.toLocaleString('en-US'));
+  if (candidate.openIssues !== null && candidate.openIssues !== undefined) evidence.push('Open issues: ' + candidate.openIssues);
+  if (candidate.pushedAt) evidence.push('Last push: ' + candidate.pushedAt);
+  const release = await fetchLatestRelease(candidate.fullName, token);
+  if (release) evidence.push('Latest release: ' + release.tag + (release.date ? ' (' + release.date + ')' : ''));
+  const install = await fetchReadmeInstall(candidate.fullName, token);
+  if (install) evidence.push('Install: ' + install);
+  return evidence.slice(0, 8);
+}
+
+/* History file keeps the featured map plus a rolling archive of recent digests. */
 async function readHistory(file) {
+  const empty = { featured: {}, archive: [] };
   let raw;
   try {
     raw = await readFile(file, 'utf8');
   } catch (error) {
-    if (error && error.code === 'ENOENT') return {};
+    if (error && error.code === 'ENOENT') return empty;
     throw error;
   }
   let parsed;
@@ -440,17 +795,37 @@ async function readHistory(file) {
     parsed = JSON.parse(raw);
   } catch (error) {
     console.warn('History file is not valid JSON. Starting with an empty history.');
-    return {};
+    return empty;
   }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-      !parsed.featured || typeof parsed.featured !== 'object' || Array.isArray(parsed.featured)) return {};
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
 
   const featured = {};
-  for (const [name, date] of Object.entries(parsed.featured)) {
-    const cleanDate = validDate(String(date || ''));
-    if (REPO_NAME.test(name) && cleanDate) featured[name.toLowerCase()] = cleanDate;
+  if (parsed.featured && typeof parsed.featured === 'object' && !Array.isArray(parsed.featured)) {
+    for (const [name, date] of Object.entries(parsed.featured)) {
+      const cleanDate = validDate(String(date || ''));
+      if (REPO_NAME.test(name) && cleanDate) featured[name.toLowerCase()] = cleanDate;
+    }
   }
-  return featured;
+  const archive = Array.isArray(parsed.archive) ? parsed.archive.map(function (digest) {
+    if (!digest || typeof digest !== 'object') return null;
+    const digestDate = validDate(String(digest.digest_date || ''));
+    if (!digestDate || !Array.isArray(digest.repos)) return null;
+    return { digest_date: digestDate, title: cleanText(digest.title) || TITLE, repos: digest.repos };
+  }).filter(Boolean) : [];
+  return { featured: featured, archive: archive };
+}
+
+/* Keep one digest per recent day, newest first; today's feed carries the rest as `feeds`. */
+export function trimArchive(digests, digestDate) {
+  const cutoff = shiftDate(digestDate, -(ARCHIVE_DAYS - 1));
+  const seen = new Set();
+  return (digests || []).filter(function (digest) {
+    if (!digest || !validDate(digest.digest_date) || !Array.isArray(digest.repos)) return false;
+    if (digest.digest_date < cutoff || digest.digest_date > digestDate) return false;
+    if (seen.has(digest.digest_date)) return false;
+    seen.add(digest.digest_date);
+    return true;
+  }).sort(function (a, b) { return b.digest_date.localeCompare(a.digest_date); });
 }
 
 export function recentExcluded(featured, digestDate) {
@@ -482,49 +857,116 @@ async function writeJson(file, value) {
   await writeFile(file, JSON.stringify(value, null, 2) + '\n', 'utf8');
 }
 
+function errorMessage(error) {
+  return error && error.message ? error.message : String(error);
+}
+
 async function main() {
   const requestedDate = (process.env.DIGEST_DATE || '').trim();
   const digestDate = requestedDate ? validDate(requestedDate) : todayUTC();
   if (!digestDate) throw new Error('DIGEST_DATE must be a real date in YYYY-MM-DD format.');
 
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
-  const history = await readHistory(HISTORY_FILE);
+  const stored = await readHistory(HISTORY_FILE);
+  const history = stored.featured;
   const excluded = recentExcluded(history, digestDate);
 
-  const queries = searchQueries(digestDate);
-  const results = await Promise.allSettled(queries.map(function (query) { return fetchSearch(query, token); }));
-  const items = [];
-  const failures = [];
-  results.forEach(function (result, index) {
-    if (result.status === 'fulfilled') items.push.apply(items, result.value);
-    else failures.push(queries[index].label + ': ' + (result.reason && result.reason.message ? result.reason.message : String(result.reason)));
-  });
-  if (!items.length) throw new Error('Could not load candidate repos from GitHub. ' + failures.join(' | '));
-  failures.forEach(function (failure) { console.warn('Warning: ' + failure); });
+  const warnings = [];
+  const seeds = new Map();
+  function seedFor(fullName) {
+    const key = fullName.toLowerCase();
+    let seed = seeds.get(key);
+    if (!seed) {
+      seed = { fullName: fullName, item: null, sources: [], hackerNews: null, trending: null };
+      seeds.set(key, seed);
+    }
+    return seed;
+  }
+  function addSource(seed, source) {
+    if (!seed.sources.includes(source)) seed.sources.push(source);
+  }
 
-  const seen = new Set();
+  const queries = searchQueries(digestDate);
+  const [searchResults, extraResults] = await Promise.all([
+    Promise.allSettled(queries.map(function (query) { return fetchSearch(query, token); })),
+    Promise.allSettled([fetchHackerNews(), fetchTrending()])
+  ]);
+  searchResults.forEach(function (result, index) {
+    if (result.status !== 'fulfilled') {
+      warnings.push('GitHub search (' + queries[index].label + '): ' + errorMessage(result.reason));
+      return;
+    }
+    result.value.forEach(function (item) {
+      const fullName = String(item && item.full_name || '').trim();
+      if (!REPO_NAME.test(fullName)) return;
+      const seed = seedFor(fullName);
+      if (!seed.item) seed.item = item;
+      addSource(seed, 'github-search');
+    });
+  });
+  if (extraResults[0].status === 'fulfilled') {
+    extraResults[0].value.forEach(function (entry) {
+      const seed = seedFor(entry.fullName);
+      addSource(seed, 'hacker-news');
+      seed.hackerNews = entry;
+    });
+  } else {
+    warnings.push('Hacker News: ' + errorMessage(extraResults[0].reason));
+  }
+  if (extraResults[1].status === 'fulfilled') {
+    extraResults[1].value.forEach(function (entry) {
+      const seed = seedFor(entry.fullName);
+      addSource(seed, 'trending');
+      seed.trending = entry;
+    });
+  } else {
+    warnings.push('GitHub Trending: ' + errorMessage(extraResults[1].reason));
+  }
+  warnings.forEach(function (warning) { console.warn('Warning: ' + warning); });
+
+  /* Repos found through Hacker News or Trending still need their GitHub metadata. */
+  const missing = Array.from(seeds.values()).filter(function (seed) { return !seed.item; });
+  await Promise.all(missing.map(async function (seed) {
+    seed.item = await fetchRepoMeta(seed.fullName, token);
+  }));
+
   const candidates = [];
-  items.forEach(function (item) {
-    const key = String(item && item.full_name || '').toLowerCase();
-    if (!key || seen.has(key)) return;
-    seen.add(key);
-    const candidate = normalizeCandidate(item, digestDate);
+  seeds.forEach(function (seed) {
+    if (!seed.item) return;
+    const candidate = normalizeCandidate(seed.item, digestDate, {
+      sources: seed.sources,
+      hackerNews: seed.hackerNews,
+      trending: seed.trending
+    });
     if (candidate) candidates.push(candidate);
   });
-  if (!candidates.length) throw new Error('GitHub returned no usable repos for ' + digestDate + '.');
+  if (!candidates.length) throw new Error('No source returned usable repos for ' + digestDate + '.');
 
-  const selected = selectRepos(candidates, { excluded: excluded });
-  if (!selected.length) throw new Error('No unused repos matched the search for ' + digestDate + '.');
+  const pool = selectRepos(candidates, { excluded: excluded, limit: POOL_LIMIT });
+  if (!pool.length) throw new Error('No unused repos matched any source for ' + digestDate + '.');
 
-  const feed = buildFeed(selected, digestDate);
+  await Promise.all([
+    Promise.all(pool.map(async function (candidate) {
+      candidate.evidence = await evidenceFor(candidate, token);
+    })),
+    attachHomebrewSignals(pool)
+  ]);
+  pool.sort(function (a, b) {
+    return b.score - a.score || a.fullName.localeCompare(b.fullName);
+  });
+
+  const feed = buildFeed(pool, digestDate);
+  const archive = trimArchive([{ digest_date: feed.digest_date, title: feed.title, repos: feed.repos }].concat(stored.archive), digestDate);
+  feed.feeds = archive.filter(function (digest) { return digest.digest_date !== digestDate; });
   const counts = {};
-  TIER_ORDER.forEach(function (tier) { counts[tier] = selected.filter(function (candidate) { return candidate.tier === tier; }).length; });
+  TIER_ORDER.forEach(function (tier) { counts[tier] = pool.filter(function (candidate) { return candidate.tier === tier; }).length; });
 
   await writeJson(FEED_FILE, feed);
-  await writeJson(HISTORY_FILE, { featured: nextHistory(history, selected, digestDate) });
+  await writeJson(HISTORY_FILE, { featured: nextHistory(history, pool, digestDate), archive: archive });
 
-  console.log('Generated RepoDigest for ' + digestDate + ': ' + feed.repos.length + ' repos (' +
-    TIER_ORDER.map(function (tier) { return tier + ': ' + counts[tier]; }).join(', ') + ').');
+  console.log('Generated RepoDigest for ' + digestDate + ': ' + feed.repos.length + ' candidates (' +
+    TIER_ORDER.map(function (tier) { return tier + ': ' + counts[tier]; }).join(', ') + '), ' +
+    feed.feeds.length + ' archived editions.');
   console.log('Wrote ' + path.relative(ROOT, FEED_FILE));
   console.log('Updated ' + path.relative(ROOT, HISTORY_FILE));
 }

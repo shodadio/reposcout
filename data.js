@@ -38,26 +38,7 @@
       { date: EARLIER, title: 'Daily GitHub Repo Roundup' },
       { date: OLDER, title: 'Daily GitHub Repo Roundup' }
     ],
-    videos: [
-      {
-        date: TODAY,
-        title: "I Tested 10 HOT GitHub Repositories for December. Here's What's Hiding Inside!",
-        channel: '@EdvardGrishin',
-        url: 'https://www.youtube.com/watch?v=WrT0Z-rEKPQ'
-      },
-      {
-        date: EARLIER,
-        title: 'Top 10 AI GitHub Repos Blowing Up Right Now (Dec 9)',
-        channel: '@AINews-GitHubHuggingFace',
-        url: 'https://www.youtube.com/watch?v=GZ7wSh0aVRo'
-      },
-      {
-        date: OLDER,
-        title: "I can't believe these AI tools are FREE & LOCAL #1",
-        channel: '@mickmumpitz',
-        url: 'https://www.youtube.com/watch?v=VQX7zeW2gVU'
-      }
-    ],
+    videos: [],
     repos: [
       repo(
         'excalidraw/excalidraw',
