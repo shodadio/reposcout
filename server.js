@@ -23,7 +23,10 @@ const APP_FILES = new Set([
   'core.js',
   'data.js',
   'feed/latest.json',
-  'feed/history.json'
+  'feed/history.json',
+  'favicon.png',
+  'apple-touch-icon.png',
+  'src/haptics.js'
 ]);
 
 const server = http.createServer((req, res) => {
