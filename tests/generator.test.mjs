@@ -14,7 +14,8 @@ import {
   homebrewLookupName,
   matchHomebrewFormula,
   homebrewInstallsFromFormula,
-  applyHomebrewSignal
+  applyHomebrewSignal,
+  readmeDetailsFromText
 } from '../scripts/generate-digest.mjs';
 
 const baseItem = {
@@ -180,4 +181,36 @@ test('homebrew signal matches the formula repo and adds 30-day installs to the w
   });
   applyHomebrewSignal(busy, formula);
   assert.match(busy.why, /12k installs \/ 30d/);
+});
+
+test('readme details pull a specific overview, why line and feature bullets', function () {
+  const readme = [
+    '# Tool',
+    '[![Build](https://img.shields.io/badge/build-passing-green)]',
+    '',
+    'A small tool that keeps local notes searchable without a cloud account.',
+    '',
+    '## Why',
+    'You want your notes to stay on your own machine and open instantly.',
+    '',
+    '## Features',
+    '- Searches Markdown files offline in milliseconds',
+    '- Exports every note as a plain text bundle',
+    '',
+    '## Installation',
+    'npm install -g tool'
+  ].join('\n');
+  const details = readmeDetailsFromText(readme, 'A small notes tool.');
+  assert.equal(details.install, 'npm install -g tool');
+  assert.match(details.summary, /keeps local notes searchable/);
+  assert.match(details.why, /stay on your own machine/);
+  assert.deepEqual(details.features, [
+    'Searches Markdown files offline in milliseconds',
+    'Exports every note as a plain text bundle'
+  ]);
+
+  const sparse = readmeDetailsFromText('# Tool\n\n## Installation\n\n```sh\nbrew install tool\n```', 'A small tool.');
+  assert.equal(sparse.install, 'brew install tool');
+  assert.equal(sparse.summary, '');
+  assert.equal(sparse.features.length, 0);
 });

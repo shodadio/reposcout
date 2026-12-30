@@ -359,7 +359,7 @@
       language: cleanText(raw.language).slice(0, 40),
       sources: cleanList(raw.sources, 6, 32),
       signals: cleanSignals(raw.signals),
-      evidence: cleanList(raw.evidence, 8, 140),
+      evidence: cleanList(raw.evidence, 12, 220),
       why: cleanText(raw.why).slice(0, 120),
       verdict: cleanText(raw.verdict).slice(0, 200),
       score: cleanScore(raw.score),

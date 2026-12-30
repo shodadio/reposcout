@@ -1116,11 +1116,18 @@
     var stamp = (repoPart || '?').charAt(0).toUpperCase();
 
     var links = [];
-    if (repo.github_url) links.push('<a class="link-chip is-primary" href="' + esc(repo.github_url) + '" target="_blank" rel="noopener noreferrer" title="Open the repository on GitHub">' + icon('code') + '<span>GitHub</span></a>');
-    if (repo.readme_url) links.push('<a class="link-chip" href="' + esc(repo.readme_url) + '" target="_blank" rel="noopener noreferrer" title="Open the README">' + icon('file') + '<span>README</span></a>');
-    if (repo.download_url) links.push('<a class="link-chip" href="' + esc(repo.download_url) + '" target="_blank" rel="noopener noreferrer" title="Open the latest release">' + icon('download') + '<span>Download</span></a>');
-    if (repo.zip_url) links.push('<a class="link-chip" href="' + esc(repo.zip_url) + '" target="_blank" rel="noopener noreferrer" title="Download the main branch as a ZIP">' + icon('zip') + '<span>Source ZIP</span></a>');
-    if (repo.source_video_url) links.push('<a class="link-chip is-video" href="' + esc(repo.source_video_url) + '" target="_blank" rel="noopener noreferrer" title="Open the source video">' + icon('play') + '<span>Source video</span></a>');
+    var seenLinks = {};
+    var addLink = function (url, markup) {
+      var key = String(url || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+      if (!key || seenLinks[key]) return;
+      seenLinks[key] = true;
+      links.push(markup);
+    };
+    if (repo.github_url) addLink(repo.github_url, '<a class="link-chip is-primary" href="' + esc(repo.github_url) + '" target="_blank" rel="noopener noreferrer" title="Open the repository on GitHub">' + icon('code') + '<span>GitHub</span></a>');
+    if (repo.readme_url) addLink(repo.readme_url, '<a class="link-chip" href="' + esc(repo.readme_url) + '" target="_blank" rel="noopener noreferrer" title="Open the README">' + icon('file') + '<span>README</span></a>');
+    if (repo.download_url) addLink(repo.download_url, '<a class="link-chip" href="' + esc(repo.download_url) + '" target="_blank" rel="noopener noreferrer" title="Open the latest release">' + icon('download') + '<span>Download</span></a>');
+    if (repo.zip_url) addLink(repo.zip_url, '<a class="link-chip" href="' + esc(repo.zip_url) + '" target="_blank" rel="noopener noreferrer" title="Download the main branch as a ZIP">' + icon('zip') + '<span>Source ZIP</span></a>');
+    if (repo.source_video_url) addLink(repo.source_video_url, '<a class="link-chip is-video" href="' + esc(repo.source_video_url) + '" target="_blank" rel="noopener noreferrer" title="Open the source video">' + icon('play') + '<span>Source video</span></a>');
 
     var notePanel = '<div class="note-panel" id="note-panel-' + id + '">' +
       '<label class="sr-only" for="note-' + id + '">Personal note for ' + id + '</label>' +

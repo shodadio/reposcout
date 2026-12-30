@@ -99,6 +99,9 @@ const PROBLEM_COPY = {
 
 const BROWSER_TOPICS = ['browser-extension', 'chrome-extension', 'firefox-extension'];
 const CLI_TOPICS = ['cli', 'terminal', 'command-line'];
+const README_TOPIC_HEADING = /\b(?:why|problem|motivation|use cases?|what (?:it|this) (?:solves|does|is for)|overview|about)\b/i;
+const README_FEATURE_HEADING = /\b(?:features?|highlights?|capabilities|what(?:'s| is) inside|key features?|what (?:it|this) does)\b/i;
+const README_NOISE_HEADING = /\b(?:table of contents|contents|installation|install|requirements?|prerequisites?|contributing|licen[cs]e|sponsor(?:s|ing)?|roadmap|credits|acknowledg(?:e)?ments?|changelog|benchmarks?|faq|development|testing|build)\b/i;
 
 function todayUTC() {
   return new Date().toISOString().slice(0, 10);
@@ -268,6 +271,7 @@ export function normalizeCandidate(item, digestDate, extra) {
   const license = item.license && typeof item.license.spdx_id === 'string' &&
     item.license.spdx_id !== 'NOASSERTION' && item.license.spdx_id ? item.license.spdx_id : '';
   const openIssues = Number.isFinite(Number(item.open_issues_count)) ? Math.max(0, Math.round(Number(item.open_issues_count))) : null;
+  const forks = Number.isFinite(Number(item.forks_count)) ? Math.max(0, Math.round(Number(item.forks_count))) : null;
   const pushedAt = validDate(String(item.pushed_at || '').slice(0, 10)) || '';
 
   const candidate = {
@@ -280,6 +284,8 @@ export function normalizeCandidate(item, digestDate, extra) {
     homepage: homepage,
     defaultBranch: defaultBranch,
     stars: stars,
+    forks: forks,
+    createdAt: createdDate,
     ageDays: ageDays,
     tier: tier,
     ease: ease,
@@ -294,7 +300,7 @@ export function normalizeCandidate(item, digestDate, extra) {
     signals: signals
   };
   candidate.why = whyFor(signals, ageDays);
-  candidate.verdict = verdictFor(signals, ageDays);
+  candidate.verdict = verdictFor(signals, ageDays, candidate);
   return candidate;
 }
 
@@ -332,20 +338,27 @@ function whyFor(signals, ageDays) {
   return shown.join(' · ');
 }
 
-/* A short verdict, only ever backed by a real signal. */
-function verdictFor(signals, ageDays) {
+/* A short verdict, only ever backed by a real signal, with repo facts that make it specific. */
+function verdictFor(signals, ageDays, candidate) {
+  const facts = [];
+  if (candidate) {
+    if (candidate.language) facts.push(candidate.language);
+    if (candidate.license) facts.push(candidate.license + ' licence');
+    if (candidate.openIssues !== null && candidate.openIssues !== undefined) facts.push(candidate.openIssues + ' open issues');
+  }
+  const context = facts.length ? ' ' + facts.join(', ') + '.' : '';
   if (signals.trendingRank) {
     return 'On GitHub Trending today at #' + signals.trendingRank +
-      (signals.starsToday ? ', ' + formatCount(signals.starsToday) + ' new stars so far.' : '.');
+      (signals.starsToday ? ', picking up ' + formatCount(signals.starsToday) + ' new stars so far.' : '.') + context;
   }
   if (signals.hnPoints) {
     return 'Getting attention on Hacker News: ' + signals.hnPoints + ' points' +
-      (signals.hnComments ? ', ' + signals.hnComments + ' comments' : '') + '.';
+      (signals.hnComments ? ', ' + signals.hnComments + ' comments' : '') + '.' + context;
   }
   if (ageDays <= 20) {
-    return 'New on GitHub: ' + formatCount(signals.stars) + ' stars in its first ' + ageDays + (ageDays === 1 ? ' day.' : ' days.');
+    return 'New on GitHub: ' + formatCount(signals.stars) + ' stars in its first ' + ageDays + (ageDays === 1 ? ' day.' : ' days.') + context;
   }
-  return 'Steady and active: ' + formatCount(signals.stars) + ' stars.';
+  return 'Steady and active: ' + formatCount(signals.stars) + ' stars.' + context;
 }
 
 export function homebrewLookupName(fullName) {
@@ -452,6 +465,116 @@ async function attachHomebrewSignals(candidates) {
   if (failures > 0) console.warn('Warning: Homebrew lookup failed for ' + failures + ' candidate' + (failures === 1 ? '' : 's') + '.');
 }
 
+function truncateText(value, max) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  return text.slice(0, max - 1).replace(/\s+\S*$/, '').trim() + '\u2026';
+}
+
+function cleanReadmeText(value) {
+  return String(value || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[*_`~]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function usableReadmeLine(line, description) {
+  const text = String(line || '').trim();
+  if (text.length < 30 || text.length > 240) return false;
+  if (!isMostlyEnglish(text)) return false;
+  if (!/[A-Za-z]{3,}\s+[A-Za-z]{3,}/.test(text)) return false;
+  if (INSTALL_PREFIXES.some(function (pattern) { return pattern.test(text); })) return false;
+  if (/^(?:\$\s*)?(?:npm|pnpm|yarn|pip3?|brew|cargo|go install|docker|git clone|cd\s)/i.test(text)) return false;
+  if (/\b(?:shields\.io|badge|workflow status|table of contents|back to top)\b/i.test(text)) return false;
+  const desc = cleanDescription(description).toLowerCase();
+  const low = text.toLowerCase();
+  if (desc && (low === desc || (low.indexOf(desc) !== -1 && low.length < desc.length + 25))) return false;
+  return true;
+}
+
+/* Pull factual detail from the README: install command, a short overview, a why/purpose line, and a few feature bullets. */
+export function readmeDetailsFromText(text, description) {
+  const source = String(text || '').slice(0, 40000);
+  const install = installLineFromReadme(source);
+  const paragraphs = [];
+  const bullets = [];
+  let heading = '';
+  let inFence = false;
+  let buffer = [];
+
+  function flushParagraph() {
+    if (!buffer.length) return;
+    const line = cleanReadmeText(buffer.join(' '));
+    buffer = [];
+    if (line && usableReadmeLine(line, description)) paragraphs.push({ heading: heading, text: line });
+  }
+
+  source.split(/\r?\n/).forEach(function (raw) {
+    const line = raw.trim();
+    if (/^```/.test(line)) {
+      flushParagraph();
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) return;
+    if (!line) {
+      flushParagraph();
+      return;
+    }
+    const headingMatch = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(line);
+    if (headingMatch) {
+      flushParagraph();
+      heading = cleanReadmeText(headingMatch[1]);
+      return;
+    }
+    if (/^[-|*_]{3,}$/.test(line) || /^\|/.test(line)) {
+      flushParagraph();
+      return;
+    }
+    const bulletMatch = /^\s*(?:[-*+]|\d+[.)])\s+(.+)$/.exec(raw);
+    if (bulletMatch) {
+      flushParagraph();
+      const bullet = cleanReadmeText(bulletMatch[1]);
+      if (usableReadmeLine(bullet, description) && bullet.length <= 180) bullets.push({ heading: heading, text: bullet });
+      return;
+    }
+    buffer.push(line);
+  });
+  flushParagraph();
+
+  const prose = paragraphs.filter(function (item) { return !README_NOISE_HEADING.test(item.heading); });
+  const summary = prose.length ? truncateText(prose[0].text, 220) : '';
+  const whyBullet = bullets.find(function (item) { return README_TOPIC_HEADING.test(item.heading); });
+  const whyParagraph = paragraphs.find(function (item) { return README_TOPIC_HEADING.test(item.heading); });
+  const why = truncateText((whyBullet && whyBullet.text) || (whyParagraph && whyParagraph.text) || '', 220);
+
+  let features = bullets.filter(function (item) { return README_FEATURE_HEADING.test(item.heading); }).map(function (item) { return item.text; });
+  if (!features.length) {
+    features = bullets.filter(function (item) {
+      return !README_NOISE_HEADING.test(item.heading) && !/\b(?:install|requirements?|prerequisites?|contributing|licen[cs]e|sponsor|roadmap|badge)\b/i.test(item.text);
+    }).map(function (item) { return item.text; });
+  }
+  features = features.filter(function (value, index, arr) { return arr.indexOf(value) === index; })
+    .slice(0, 2)
+    .map(function (value) { return truncateText(value, 120); });
+
+  return { install: install, summary: summary, why: why, features: features };
+}
+
+function problemFor(candidate, details) {
+  if (details && details.why) return ensureSentence(details.why);
+  if (details && details.summary && details.summary.length >= String(candidate.description || '').length + 25) {
+    return ensureSentence(details.summary);
+  }
+  const base = PROBLEM_COPY[subjectFor(candidate)];
+  const topics = Array.isArray(candidate.topics) ? candidate.topics.slice(0, 3) : [];
+  return base + (topics.length ? ' Related topics: ' + topics.join(', ') + '.' : '');
+}
+
 function installNoteFor(candidate) {
   const topics = candidate.topics;
   const host = hostOf(candidate.homepage);
@@ -489,7 +612,7 @@ export function buildRepoEntry(candidate, digestDate) {
     tier: candidate.tier,
     date: digestDate,
     background: ensureSentence(candidate.description),
-    problem_solved: PROBLEM_COPY[subjectFor(candidate)],
+    problem_solved: candidate.problemSolved || problemFor(candidate, null),
     install_ease: candidate.ease,
     install_note: installNoteFor(candidate),
     github_url: base,
@@ -756,11 +879,11 @@ export function installLineFromReadme(text) {
   return '';
 }
 
-async function fetchReadmeInstall(fullName, token) {
+async function fetchReadmeText(fullName, token) {
   try {
     const response = await fetchWithTimeout('https://api.github.com/repos/' + fullName + '/readme', { headers: githubHeaders(token, 'application/vnd.github.raw') }, GITHUB_TIMEOUT_MS);
     if (!response.ok) return '';
-    return installLineFromReadme(await response.text());
+    return await response.text();
   } catch (error) {
     return '';
   }
@@ -769,15 +892,29 @@ async function fetchReadmeInstall(fullName, token) {
 /* Facts read from the repo itself: evidence only, never evaluated as code. */
 async function evidenceFor(candidate, token) {
   const evidence = [];
+  if (candidate.language) evidence.push('Language: ' + candidate.language);
   if (candidate.license) evidence.push('Licence: ' + candidate.license);
-  evidence.push('Stars: ' + candidate.stars.toLocaleString('en-US'));
+  const stats = ['Stars: ' + candidate.stars.toLocaleString('en-US')];
+  if (candidate.forks !== null && candidate.forks !== undefined) stats.push('Forks: ' + candidate.forks.toLocaleString('en-US'));
+  evidence.push(stats.join(' \u00b7 '));
+  if (Array.isArray(candidate.topics) && candidate.topics.length) evidence.push('Topics: ' + candidate.topics.slice(0, 6).join(', '));
   if (candidate.openIssues !== null && candidate.openIssues !== undefined) evidence.push('Open issues: ' + candidate.openIssues);
-  if (candidate.pushedAt) evidence.push('Last push: ' + candidate.pushedAt);
+  const activity = [];
+  if (candidate.createdAt) activity.push('created ' + candidate.createdAt);
+  if (candidate.pushedAt) activity.push('last push ' + candidate.pushedAt);
+  if (activity.length) evidence.push('Activity: ' + activity.join(' \u00b7 '));
   const release = await fetchLatestRelease(candidate.fullName, token);
   if (release) evidence.push('Latest release: ' + release.tag + (release.date ? ' (' + release.date + ')' : ''));
-  const install = await fetchReadmeInstall(candidate.fullName, token);
-  if (install) evidence.push('Install: ' + install);
-  return evidence.slice(0, 8);
+  const readmeText = await fetchReadmeText(candidate.fullName, token);
+  const details = readmeDetailsFromText(readmeText, candidate.description);
+  const problem = candidate.problemSolved || problemFor(candidate, details);
+  candidate.problemSolved = problem;
+  if (details.install) evidence.push('Install: ' + details.install);
+  if (details.summary && problem.toLowerCase().indexOf(details.summary.toLowerCase().slice(0, 36)) === -1) {
+    evidence.push('Overview: ' + details.summary);
+  }
+  details.features.forEach(function (feature) { evidence.push('Feature: ' + feature); });
+  return evidence.slice(0, 12);
 }
 
 /* History file keeps the featured map plus a rolling archive of recent digests. */
