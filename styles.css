@@ -1199,10 +1199,21 @@ code {
   text-decoration: none;
   transition: border-color .16s ease, background-color .16s ease;
 }
-a.weekly-recap-suggest:hover { border-color: var(--line-strong); background: var(--surface); }
+a.weekly-recap-suggest-name { color: inherit; text-decoration: none; }
+a.weekly-recap-suggest-name:hover { text-decoration: underline; }
 .weekly-recap-suggest-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .weekly-recap-suggest-name { font-size: 14px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
 .weekly-recap-suggest-copy { color: var(--ink-2); font-size: 12.5px; line-height: 1.5; }
+.weekly-recap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.weekly-recap-suggest .action-btn:hover { background: var(--surface); }
 
 .weekly-controls { margin-top: 18px; }
 .weekly-controls .tier-pills { margin-top: 0; }

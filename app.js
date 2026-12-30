@@ -1497,6 +1497,15 @@
     return rankPool(candidates)[0].repo;
   }
 
+  function recapTriageMarkup(repo) {
+    var id = esc(repo.id);
+    return '<div class="weekly-recap-actions" role="group" aria-label="Triage for ' + id + '">' +
+      '<button type="button" class="action-btn" data-action="like" data-id="' + id + '" aria-pressed="false" title="Like this repo">' + icon('heart') + '<span>Like</span></button>' +
+      '<button type="button" class="action-btn" data-action="save" data-id="' + id + '" aria-pressed="false" title="Save for later">' + icon('bookmark') + '<span>Save</span></button>' +
+      '<button type="button" class="action-btn" data-action="archive" data-id="' + id + '" title="Archive this repo">' + icon('archive') + '<span>Archive</span></button>' +
+      '</div>';
+  }
+
   function weeklyRecapMarkup(editions) {
     if (editions.length < 2) return '';
     var counts = weeklyRecapCounts();
@@ -1522,12 +1531,14 @@
     if (missed) {
       var tierKey = TIERS[missed.tier] ? missed.tier : 'intellectually-interesting';
       var copy = (typeof missed.why === 'string' && missed.why.trim()) ? missed.why.trim() : missed.background;
-      var inner = '<span class="weekly-recap-suggest-head"><span class="weekly-recap-suggest-name">' + esc(missed.name) + '</span>' +
+      var nameMarkup = missed.github_url
+        ? '<a class="weekly-recap-suggest-name" href="' + esc(missed.github_url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(missed.name) + ' on GitHub">' + esc(missed.name) + '</a>'
+        : '<span class="weekly-recap-suggest-name">' + esc(missed.name) + '</span>';
+      var suggestion = '<div class="weekly-recap-suggest">' +
+        '<span class="weekly-recap-suggest-head">' + nameMarkup +
         '<span class="tier-badge">' + esc(TIERS[tierKey].label) + '</span></span>' +
-        '<span class="weekly-recap-suggest-copy">' + esc(copy) + '</span>';
-      var suggestion = missed.github_url
-        ? '<a class="weekly-recap-suggest" href="' + esc(missed.github_url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(missed.name) + ' on GitHub">' + inner + '</a>'
-        : '<div class="weekly-recap-suggest">' + inner + '</div>';
+        '<span class="weekly-recap-suggest-copy">' + esc(copy) + '</span>' +
+        recapTriageMarkup(missed) + '</div>';
       missedMarkup = '<div class="weekly-recap-missed"><span class="weekly-recap-kicker">Missed this week</span>' + suggestion + '</div>';
     }
 
