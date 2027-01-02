@@ -1,7 +1,6 @@
 {
   "featured": {
     "51bodila/all-uncensored-ai": "2027-01-02",
-    "ace-music/ace-music-v1-flash": "2027-01-02",
     "albert-weasker/niubigeo": "2026-12-30",
     "alesha-pro/llm.asm": "2027-01-02",
     "alexxit/go2rtc": "2026-12-31",
@@ -9,20 +8,19 @@
     "amosblomqvist/learnharness": "2026-12-26",
     "anefzaoui/misterdownloadmanager": "2026-12-23",
     "anomalyco/blood": "2026-12-24",
-    "anomalyco/bloodshot": "2027-01-02",
     "anomalyco/rune": "2026-12-27",
     "anomalyco/tear": "2026-12-25",
     "apache/arrow": "2026-12-31",
-    "apache/doris": "2027-01-02",
     "armory3d/armory": "2026-12-31",
     "aws/aws-emulator": "2026-12-31",
-    "azakhary/humanoit": "2027-01-02",
     "baarai/artex": "2026-12-21",
-    "bitwarden/clients": "2027-01-02",
-    "clickhouse/clickhouse": "2027-01-02",
+    "ccxt/ccxt": "2027-01-02",
+    "clickhouse/clickbench": "2027-01-02",
+    "cloud-hypervisor/cloud-hypervisor": "2027-01-02",
     "cosmo/pectin": "2027-01-02",
     "covex-code/covex-neuron": "2026-12-25",
     "crmne/spotifast": "2026-12-22",
+    "datahub-project/datahub": "2027-01-02",
     "deadinternetstudios/100x-engineer-skill": "2026-12-30",
     "deadinternetstudios/wet-pixels": "2026-12-31",
     "deeix-ai/winc": "2027-01-02",
@@ -44,7 +42,9 @@
     "gelenmedya/rustyfiles": "2026-12-21",
     "google-gemini/demolab": "2026-12-29",
     "google/elephant-goldfish-model": "2026-12-24",
+    "google/flatbuffers": "2027-01-02",
     "google/osv-scanner": "2026-12-31",
+    "gopeedlab/gopeed": "2027-01-02",
     "heydamir/unslop": "2026-12-23",
     "hkuds/game-anything": "2026-12-22",
     "horizon-rust/horizon": "2026-12-21",
@@ -70,12 +70,11 @@
     "mdiri-ai/soduwork": "2026-12-28",
     "meshery/meshery": "2026-12-31",
     "microsoft/freehand": "2026-12-28",
-    "microsoft/playwright": "2027-01-02",
     "mikutyan4/p-accept": "2026-12-26",
     "minireel/hghub": "2026-12-28",
+    "mitmproxy/mitmproxy": "2027-01-02",
     "mxhm11cr/wsm": "2026-12-31",
     "nandhakishorm/laya": "2026-12-22",
-    "nationalsecurityagency/ghidra": "2027-01-02",
     "nexu-io/opengame": "2026-12-24",
     "niko1221/strata": "2026-12-21",
     "nvdriver/nvdriver": "2026-12-22",
@@ -87,6 +86,7 @@
     "pithings/unkernel": "2026-12-23",
     "popostai/popost": "2026-12-29",
     "powershell/powershell": "2026-12-31",
+    "projectdiscovery/nuclei": "2027-01-02",
     "pyckamil/skyfall": "2027-01-02",
     "qybaihe/bla": "2026-12-30",
     "qybaihe/skyphone": "2026-12-24",
@@ -94,6 +94,7 @@
     "robbietilton/compositor": "2026-12-25",
     "rokartur/rscode": "2026-12-27",
     "rover1218/pixelperch": "2026-12-23",
+    "ruby/ruby": "2027-01-02",
     "rysana-os/ftlc": "2026-12-27",
     "saadkamal/opensky": "2026-12-29",
     "seedds/nxnative": "2026-12-26",
@@ -113,13 +114,12 @@
     "sunmodza/picgrep": "2026-12-31",
     "superdesk-one/superdesk": "2026-12-28",
     "tangency-labs/solidcraft": "2026-12-25",
+    "tdlib/td": "2027-01-02",
     "the-shop/mitnc": "2026-12-25",
     "thtbee/nectarlink": "2026-12-30",
     "tiann/idroid": "2026-12-25",
-    "valentderah/totk-pc-recomp": "2027-01-02",
-    "vercel-labs/ui": "2027-01-02",
-    "vlang/v": "2027-01-02",
     "voyager-so/physika": "2027-01-02",
+    "vuejs/core": "2027-01-02",
     "walidboulanouar/freefall": "2026-12-22",
     "wangzan101/mika": "2026-12-28",
     "wrong-nebula/sculta": "2026-12-23",
@@ -134,6 +134,270 @@
       "digest_date": "2027-01-02",
       "title": "Daily GitHub Repo Roundup",
       "repos": [
+        {
+          "id": "datahub-project/datahub-2027-01-02",
+          "name": "datahub-project/datahub",
+          "tier": "intellectually-interesting",
+          "date": "2027-01-02",
+          "background": "The Context Platform for your Data and AI Stack.",
+          "problem_solved": "Making sense of fast-moving AI tools without buying into every demo or locking work into a closed platform. Related topics: agent-platform, context-management, data-catalog.",
+          "install_ease": "Moderate",
+          "install_note": "Needs Python and model access or a large download; use a clean virtual environment.",
+          "github_url": "https://github.com/datahub-project/datahub",
+          "readme_url": "https://github.com/datahub-project/datahub#readme",
+          "download_url": "https://github.com/datahub-project/datahub/releases/latest",
+          "zip_url": "https://github.com/datahub-project/datahub/archive/refs/heads/master.zip",
+          "source_video_url": "",
+          "topics": [
+            "agent-platform",
+            "context-management",
+            "data-catalog",
+            "data-discovery",
+            "data-governance",
+            "data-observability",
+            "datahub",
+            "metadata"
+          ],
+          "language": "Python",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 13276,
+            "trendingRank": 1,
+            "starsToday": 33
+          },
+          "why": "Trending #1 today · 33 stars today",
+          "verdict": "On GitHub Trending today at #1, picking up 33 new stars so far. Python, Apache-2.0 licence, 1619 open issues.",
+          "evidence": [
+            "Language: Python",
+            "Licence: Apache-2.0",
+            "Stars: 13,276 · Forks: 3,813",
+            "Topics: agent-platform, context-management, data-catalog, data-discovery, data-governance, data-observability",
+            "Open issues: 1619",
+            "Activity: created 2015-11-18 · last push 2027-01-02",
+            "Latest release: v1.10.0 (2026-12-11)",
+            "Install: pip install acryl-datahub",
+            "Overview: Give your AI agent the context your data stack is missing",
+            "Feature: Ingest metadata from warehouses, dbt, orchestrators, BI tools, and docs with 150+ integrations.",
+            "Feature: Connect it into one graph: lineage down to the column, usage and real SQL, owners, glossary terms, tags and PII,…"
+          ],
+          "score": 7.07
+        },
+        {
+          "id": "gopeedlab/gopeed-2027-01-02",
+          "name": "GopeedLab/gopeed",
+          "tier": "wait-for-tinkering",
+          "date": "2027-01-02",
+          "background": "A fast, modern download manager for HTTP, BitTorrent, Magnet, HlS(m3u8), FTP and ed2k. Cross-platform, built with Golang and Flutter.",
+          "problem_solved": "Gopeed is a modern, high-speed download manager for desktop, mobile, and the web. It’s free and open source, with support for HTTP, FTP, HLS, BitTorrent files, magnet links, and ed2k.",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/GopeedLab/gopeed",
+          "readme_url": "https://github.com/GopeedLab/gopeed#readme",
+          "download_url": "https://github.com/GopeedLab/gopeed/releases/latest",
+          "zip_url": "https://github.com/GopeedLab/gopeed/archive/refs/heads/main.zip",
+          "source_video_url": "",
+          "topics": [
+            "android",
+            "bittorrent",
+            "cross-platform",
+            "download-manger",
+            "downloader",
+            "downloadmanager",
+            "ed2k",
+            "flutter",
+            "ftp",
+            "golang",
+            "hls-downloader",
+            "http",
+            "https",
+            "ios",
+            "m3u8-downloader",
+            "macos",
+            "magnet",
+            "torrent",
+            "ubuntu",
+            "windows"
+          ],
+          "language": "Go",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 30837,
+            "trendingRank": 6,
+            "starsToday": 79,
+            "homebrewInstalls": 91
+          },
+          "why": "Trending #6 today · 79 stars today · 91 installs / 30d",
+          "verdict": "On GitHub Trending today at #6, picking up 79 new stars so far. Go, GPL-3.0 licence, 402 open issues.",
+          "evidence": [
+            "Language: Go",
+            "Licence: GPL-3.0",
+            "Stars: 30,837 · Forks: 2,027",
+            "Topics: android, bittorrent, cross-platform, download-manger, downloader, downloadmanager",
+            "Open issues: 402",
+            "Activity: created 2019-04-21 · last push 2027-01-01",
+            "Latest release: v2.1.0 (2027-01-01)",
+            "Install: go install golang.org/x/mobile/cmd/gomobile@latest",
+            "Feature: ⚡ High-speed downloads — combine concurrent tasks, multi-connection HTTP transfers, and peer-to-peer BitTorrent…",
+            "Feature: 📋 Flexible task management — pause, resume, retry, run batch operations, search, filter by status, organize with…"
+          ],
+          "score": 7.02
+        },
+        {
+          "id": "google/flatbuffers-2027-01-02",
+          "name": "google/flatbuffers",
+          "tier": "intellectually-interesting",
+          "date": "2027-01-02",
+          "background": "FlatBuffers: Memory Efficient Serialization Library.",
+          "problem_solved": "FlatBuffers is a cross platform serialization library architected for maximum memory efficiency. It allows you to directly access serialized data without parsing/unpacking it first, while still having great….",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/google/flatbuffers",
+          "readme_url": "https://github.com/google/flatbuffers#readme",
+          "download_url": "https://github.com/google/flatbuffers/releases/latest",
+          "zip_url": "https://github.com/google/flatbuffers/archive/refs/heads/master.zip",
+          "source_video_url": "",
+          "topics": [
+            "c",
+            "c-plus-plus",
+            "c-sharp",
+            "cross-platform",
+            "flatbuffers",
+            "go",
+            "grpc",
+            "java",
+            "javascript",
+            "json-parser",
+            "marshalling",
+            "mmap",
+            "protobuf",
+            "python",
+            "rpc",
+            "rust",
+            "serialization",
+            "serialization-library",
+            "typescript",
+            "zero-copy"
+          ],
+          "language": "C++",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 26731,
+            "trendingRank": 11,
+            "starsToday": 5,
+            "homebrewInstalls": 1764
+          },
+          "why": "Trending #11 today · 5 stars today · 1.8k installs / 30d",
+          "verdict": "On GitHub Trending today at #11, picking up 5 new stars so far. C++, Apache-2.0 licence, 429 open issues.",
+          "evidence": [
+            "Language: C++",
+            "Licence: Apache-2.0",
+            "Stars: 26,731 · Forks: 3,821",
+            "Topics: c, c-plus-plus, c-sharp, cross-platform, flatbuffers, go",
+            "Open issues: 429",
+            "Activity: created 2014-05-19 · last push 2027-01-01",
+            "Latest release: v26.12.11 (2026-12-12)",
+            "Feature: Build the compiler for flatbuffers (flatc)",
+            "Feature: Define your flatbuffer schema (.fbs)"
+          ],
+          "score": 6.36
+        },
+        {
+          "id": "vuejs/core-2027-01-02",
+          "name": "vuejs/core",
+          "tier": "intellectually-interesting",
+          "date": "2027-01-02",
+          "background": "🖖 Vue.js is a progressive, incrementally-adoptable JavaScript framework for building UI on the web.",
+          "problem_solved": "A focused project with one clear idea; check whether it fits your own routine.",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/vuejs/core",
+          "readme_url": "https://github.com/vuejs/core#readme",
+          "download_url": "https://github.com/vuejs/core/releases/latest",
+          "zip_url": "https://github.com/vuejs/core/archive/refs/heads/main.zip",
+          "source_video_url": "",
+          "topics": [],
+          "language": "TypeScript",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 55686,
+            "trendingRank": 16,
+            "starsToday": 32
+          },
+          "why": "Trending #16 today · 32 stars today",
+          "verdict": "On GitHub Trending today at #16, picking up 32 new stars so far. TypeScript, MIT licence, 989 open issues.",
+          "evidence": [
+            "Language: TypeScript",
+            "Licence: MIT",
+            "Stars: 55,686 · Forks: 9,372",
+            "Open issues: 989",
+            "Activity: created 2018-06-12 · last push 2027-01-02",
+            "Latest release: v3.5.49 (2027-01-01)",
+            "Overview: Please follow the documentation at vuejs.org!"
+          ],
+          "score": 6.27
+        },
+        {
+          "id": "mitmproxy/mitmproxy-2027-01-02",
+          "name": "mitmproxy/mitmproxy",
+          "tier": "intellectually-interesting",
+          "date": "2027-01-02",
+          "background": "An interactive TLS-capable intercepting HTTP proxy for penetration testers and software developers.",
+          "problem_solved": "mitmproxy is an interactive, SSL/TLS-capable intercepting proxy with a console interface for HTTP/1, HTTP/2, and WebSockets.",
+          "install_ease": "Moderate",
+          "install_note": "Needs Python; follow the README and use a virtual environment so the install stays contained.",
+          "github_url": "https://github.com/mitmproxy/mitmproxy",
+          "readme_url": "https://github.com/mitmproxy/mitmproxy#readme",
+          "download_url": "https://github.com/mitmproxy/mitmproxy/releases/latest",
+          "zip_url": "https://github.com/mitmproxy/mitmproxy/archive/refs/heads/main.zip",
+          "source_video_url": "",
+          "topics": [
+            "debugging",
+            "http",
+            "http2",
+            "man-in-the-middle",
+            "mitmproxy",
+            "proxy",
+            "python",
+            "security",
+            "ssl",
+            "tls",
+            "websocket"
+          ],
+          "language": "Python",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 48364,
+            "trendingRank": 17,
+            "starsToday": 111
+          },
+          "why": "Trending #17 today · 111 stars today",
+          "verdict": "On GitHub Trending today at #17, picking up 111 new stars so far. Python, MIT licence, 676 open issues.",
+          "evidence": [
+            "Language: Python",
+            "Licence: MIT",
+            "Stars: 48,364 · Forks: 5,280",
+            "Topics: debugging, http, http2, man-in-the-middle, mitmproxy, proxy",
+            "Open issues: 676",
+            "Activity: created 2010-02-16 · last push 2027-01-01",
+            "Latest release: v12.3.2 (2026-12-15)"
+          ],
+          "score": 6.13
+        },
         {
           "id": "opa334/trollstore-2027-01-02",
           "name": "opa334/TrollStore",
@@ -155,251 +419,42 @@
             "github-search"
           ],
           "signals": {
-            "stars": 23188,
-            "trendingRank": 2,
+            "stars": 23207,
+            "trendingRank": 14,
             "starsToday": 34
           },
-          "why": "Trending #2 today · 34 stars today",
-          "verdict": "On GitHub Trending today at #2, picking up 34 new stars so far. Objective-C, 56 open issues.",
+          "why": "Trending #14 today · 34 stars today",
+          "verdict": "On GitHub Trending today at #14, picking up 34 new stars so far. Objective-C, 56 open issues.",
           "evidence": [
             "Language: Objective-C",
-            "Stars: 23,188 · Forks: 1,772",
+            "Stars: 23,207 · Forks: 1,775",
             "Open issues: 56",
             "Activity: created 2022-09-02 · last push 2026-04-01",
-            "Latest release: 2.1.1 (2026-04-01)"
+            "Latest release: 2.1.1 (2026-04-01)",
+            "Overview: TrollStore is a permasigned jailed app that can permanently install any IPA you open in it.",
+            "Feature: Getting proper platformization (TFPLATFORM / CSPLATFORMIZED)",
+            "Feature: Spawning a launch daemon (Would need CSPLATFORMIZED)"
           ],
-          "score": 7.27
+          "score": 6.07
         },
         {
-          "id": "vlang/v-2027-01-02",
-          "name": "vlang/v",
-          "tier": "impractical",
-          "date": "2027-01-02",
-          "background": "Simple, fast, safe, compiled language for developing maintainable software. Compiles itself in V translation. https://vlang.io.",
-          "problem_solved": "Working on code, tooling, or a new language without adding another fragile layer to the stack. Related topics: compiler, language, programming-language.",
-          "install_ease": "Moderate",
-          "install_note": "Check the README for a prebuilt release first; building from source is the fallback.",
-          "github_url": "https://github.com/vlang/v",
-          "readme_url": "https://github.com/vlang/v#readme",
-          "download_url": "https://github.com/vlang/v/releases/latest",
-          "zip_url": "https://github.com/vlang/v/archive/refs/heads/master.zip",
-          "source_video_url": "",
-          "topics": [
-            "compiler",
-            "language",
-            "programming-language",
-            "v"
-          ],
-          "language": "V",
-          "sources": [
-            "trending",
-            "github-search"
-          ],
-          "signals": {
-            "stars": 38340,
-            "trendingRank": 4,
-            "starsToday": 4
-          },
-          "why": "Trending #4 today · 4 stars today",
-          "verdict": "On GitHub Trending today at #4, picking up 4 new stars so far. V, MIT licence, 1258 open issues.",
-          "evidence": [
-            "Language: V",
-            "Licence: MIT",
-            "Stars: 38,340 · Forks: 2,357",
-            "Topics: compiler, language, programming-language, v",
-            "Open issues: 1258",
-            "Activity: created 2019-02-08 · last push 2027-01-02",
-            "Latest release: weekly.2026.50 (2026-12-10)"
-          ],
-          "score": 7.25
-        },
-        {
-          "id": "nationalsecurityagency/ghidra-2027-01-02",
-          "name": "NationalSecurityAgency/ghidra",
+          "id": "tdlib/td-2027-01-02",
+          "name": "tdlib/td",
           "tier": "intellectually-interesting",
           "date": "2027-01-02",
-          "background": "Ghidra is a software reverse engineering (SRE) framework.",
-          "problem_solved": "A focused project with one clear idea; check whether it fits your own routine. Related topics: disassembler, reverse-engineering, software-analysis.",
-          "install_ease": "Moderate",
-          "install_note": "Check the README for a prebuilt release first; building from source is the fallback.",
-          "github_url": "https://github.com/NationalSecurityAgency/ghidra",
-          "readme_url": "https://github.com/NationalSecurityAgency/ghidra#readme",
-          "download_url": "https://github.com/NationalSecurityAgency/ghidra/releases/latest",
-          "zip_url": "https://github.com/NationalSecurityAgency/ghidra/archive/refs/heads/master.zip",
-          "source_video_url": "",
-          "topics": [
-            "disassembler",
-            "reverse-engineering",
-            "software-analysis"
-          ],
-          "language": "Java",
-          "sources": [
-            "trending",
-            "github-search"
-          ],
-          "signals": {
-            "stars": 104677,
-            "trendingRank": 14,
-            "starsToday": 120,
-            "homebrewInstalls": 6502
-          },
-          "why": "Trending #14 today · 120 stars today · 6.5k installs / 30d",
-          "verdict": "On GitHub Trending today at #14, picking up 120 new stars so far. Java, Apache-2.0 licence, 2318 open issues.",
-          "evidence": [
-            "Language: Java",
-            "Licence: Apache-2.0",
-            "Stars: 104,677 · Forks: 12,062",
-            "Topics: disassembler, reverse-engineering, software-analysis",
-            "Open issues: 2318",
-            "Activity: created 2019-03-01 · last push 2026-12-31",
-            "Latest release: Ghidra_12.2_build (2026-10-22)"
-          ],
-          "score": 6.92
-        },
-        {
-          "id": "apache/doris-2027-01-02",
-          "name": "apache/doris",
-          "tier": "intellectually-interesting",
-          "date": "2027-01-02",
-          "background": "Apache Doris is a real-time analytics and hybrid search database for AI agents.",
-          "problem_solved": "Making sense of fast-moving AI tools without buying into every demo or locking work into a closed platform. Related topics: agent, ai, bigquery.",
+          "background": "Cross-platform library for building Telegram clients.",
+          "problem_solved": "TDLib (Telegram Database library) is a cross-platform library for building Telegram clients. It can be easily used from almost any programming language.",
           "install_ease": "Moderate",
           "install_note": "Start with the project website linked from the repo, then check its install steps.",
-          "github_url": "https://github.com/apache/doris",
-          "readme_url": "https://github.com/apache/doris#readme",
-          "download_url": "https://github.com/apache/doris/releases/latest",
-          "zip_url": "https://github.com/apache/doris/archive/refs/heads/master.zip",
+          "github_url": "https://github.com/tdlib/td",
+          "readme_url": "https://github.com/tdlib/td#readme",
+          "download_url": "https://github.com/tdlib/td/releases/latest",
+          "zip_url": "https://github.com/tdlib/td/archive/refs/heads/master.zip",
           "source_video_url": "",
           "topics": [
-            "agent",
-            "ai",
-            "bigquery",
-            "database",
-            "delta-lake",
-            "hudi",
-            "iceberg",
-            "lakehouse",
-            "observability",
-            "olap",
-            "paimon",
-            "query-engine",
-            "real-time",
-            "redshift",
-            "search",
-            "snowflake",
-            "sql",
-            "vector"
-          ],
-          "language": "Java",
-          "sources": [
-            "trending",
-            "github-search"
-          ],
-          "signals": {
-            "stars": 16401,
-            "trendingRank": 5,
-            "starsToday": 4
-          },
-          "why": "Trending #5 today · 4 stars today",
-          "verdict": "On GitHub Trending today at #5, picking up 4 new stars so far. Java, Apache-2.0 licence, 1930 open issues.",
-          "evidence": [
-            "Language: Java",
-            "Licence: Apache-2.0",
-            "Stars: 16,401 · Forks: 4,094",
-            "Topics: agent, ai, bigquery, database, delta-lake, hudi",
-            "Open issues: 1930",
-            "Activity: created 2017-08-10 · last push 2027-01-02",
-            "Latest release: 4.2.0 (2026-12-14)"
-          ],
-          "score": 6.74
-        },
-        {
-          "id": "microsoft/playwright-2027-01-02",
-          "name": "microsoft/playwright",
-          "tier": "wait-for-tinkering",
-          "date": "2027-01-02",
-          "background": "Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with a single API.",
-          "problem_solved": "Playwright is a framework for web automation and testing. It drives Chromium, Firefox, and WebKit with a single API — in your tests, in your scripts, and as a tool for AI agents.",
-          "install_ease": "Moderate",
-          "install_note": "Start with the project website linked from the repo, then check its install steps.",
-          "github_url": "https://github.com/microsoft/playwright",
-          "readme_url": "https://github.com/microsoft/playwright#readme",
-          "download_url": "https://github.com/microsoft/playwright/releases/latest",
-          "zip_url": "https://github.com/microsoft/playwright/archive/refs/heads/main.zip",
-          "source_video_url": "",
-          "topics": [
-            "automation",
-            "chrome",
-            "chromium",
-            "e2e-testing",
-            "electron",
-            "end-to-end-testing",
-            "firefox",
-            "javascript",
-            "playwright",
-            "test",
-            "test-automation",
-            "testing",
-            "testing-tools",
-            "web",
-            "webkit"
-          ],
-          "language": "TypeScript",
-          "sources": [
-            "trending",
-            "github-search"
-          ],
-          "signals": {
-            "stars": 104181,
-            "trendingRank": 18,
-            "starsToday": 99
-          },
-          "why": "Trending #18 today · 99 stars today",
-          "verdict": "On GitHub Trending today at #18, picking up 99 new stars so far. TypeScript, Apache-2.0 licence, 54 open issues.",
-          "evidence": [
-            "Language: TypeScript",
-            "Licence: Apache-2.0",
-            "Stars: 104,181 · Forks: 7,439",
-            "Topics: automation, chrome, chromium, e2e-testing, electron, end-to-end-testing",
-            "Open issues: 54",
-            "Activity: created 2019-11-15 · last push 2027-01-02",
-            "Latest release: v1.66.1 (2026-12-18)",
-            "Install: npx playwright install"
-          ],
-          "score": 6.52
-        },
-        {
-          "id": "clickhouse/clickhouse-2027-01-02",
-          "name": "ClickHouse/ClickHouse",
-          "tier": "impractical",
-          "date": "2027-01-02",
-          "background": "ClickHouse® is a real-time analytics database management system.",
-          "problem_solved": "Getting a straight answer from messy data without standing up a full analytics stack. Related topics: ai, analytics, big-data.",
-          "install_ease": "Hard",
-          "install_note": "Plan to host it yourself; expect a server that stays on and some setup.",
-          "github_url": "https://github.com/ClickHouse/ClickHouse",
-          "readme_url": "https://github.com/ClickHouse/ClickHouse#readme",
-          "download_url": "https://github.com/ClickHouse/ClickHouse/releases/latest",
-          "zip_url": "https://github.com/ClickHouse/ClickHouse/archive/refs/heads/master.zip",
-          "source_video_url": "",
-          "topics": [
-            "ai",
-            "analytics",
-            "big-data",
-            "clickhouse",
-            "cloud-native",
-            "cpp",
-            "database",
-            "dbms",
-            "distributed",
-            "embedded",
-            "hacktoberfest",
-            "lakehouse",
-            "mpp",
-            "olap",
-            "rust",
-            "self-hosted",
-            "sql"
+            "cross-platform",
+            "library",
+            "telegram"
           ],
           "language": "C++",
           "sources": [
@@ -407,22 +462,139 @@
             "github-search"
           ],
           "signals": {
-            "stars": 51880,
-            "trendingRank": 15,
-            "starsToday": 22
+            "stars": 9456,
+            "trendingRank": 10,
+            "starsToday": 3
           },
-          "why": "Trending #15 today · 22 stars today",
-          "verdict": "On GitHub Trending today at #15, picking up 22 new stars so far. C++, Apache-2.0 licence, 12413 open issues.",
+          "why": "Trending #10 today · 3 stars today",
+          "verdict": "On GitHub Trending today at #10, picking up 3 new stars so far. C++, BSL-1.0 licence, 94 open issues.",
           "evidence": [
             "Language: C++",
-            "Licence: Apache-2.0",
-            "Stars: 51,880 · Forks: 9,576",
-            "Topics: ai, analytics, big-data, clickhouse, cloud-native, cpp",
-            "Open issues: 12413",
-            "Activity: created 2016-06-02 · last push 2027-01-02",
-            "Latest release: v26.11.38.3-stable (2027-01-02)"
+            "Licence: BSL-1.0",
+            "Stars: 9,456 · Forks: 2,311",
+            "Topics: cross-platform, library, telegram",
+            "Open issues: 94",
+            "Activity: created 2017-12-31 · last push 2027-01-01",
+            "Feature: Easy to use: TDLib takes care of all network implementation details, encryption and local data storage.",
+            "Feature: High-performance: in the Telegram Bot API, each TDLib instance handles more than 43000 active bots simultaneously."
           ],
-          "score": 6.3
+          "score": 5.99
+        },
+        {
+          "id": "projectdiscovery/nuclei-2027-01-02",
+          "name": "projectdiscovery/nuclei",
+          "tier": "intellectually-interesting",
+          "date": "2027-01-02",
+          "background": "Nuclei is a fast, customizable vulnerability scanner powered by the global security community and built on a simple YAML-based DSL, enabling collaboration to tackle trending vulnerabilities on the internet. It helps you find vulnerabilities in your applications, APIs, networks, DNS, and cloud configurations.",
+          "problem_solved": "Checking your own setup for weak spots without turning it into a full-time security job. Related topics: attack-surface, cve-scanner, dast.",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/projectdiscovery/nuclei",
+          "readme_url": "https://github.com/projectdiscovery/nuclei#readme",
+          "download_url": "https://github.com/projectdiscovery/nuclei/releases/latest",
+          "zip_url": "https://github.com/projectdiscovery/nuclei/archive/refs/heads/dev.zip",
+          "source_video_url": "",
+          "topics": [
+            "attack-surface",
+            "cve-scanner",
+            "dast",
+            "hacktoberfest",
+            "nuclei-engine",
+            "security",
+            "security-scanner",
+            "subdomain-takeover",
+            "vulnerability-assessment",
+            "vulnerability-detection",
+            "vulnerability-scanner"
+          ],
+          "language": "Go",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 34208,
+            "trendingRank": 18,
+            "starsToday": 24,
+            "homebrewInstalls": 3073
+          },
+          "why": "Trending #18 today · 24 stars today · 3.1k installs / 30d",
+          "verdict": "On GitHub Trending today at #18, picking up 24 new stars so far. Go, MIT licence, 131 open issues.",
+          "evidence": [
+            "Language: Go",
+            "Licence: MIT",
+            "Stars: 34,208 · Forks: 4,152",
+            "Topics: attack-surface, cve-scanner, dast, hacktoberfest, nuclei-engine, security",
+            "Open issues: 131",
+            "Activity: created 2020-04-03 · last push 2027-01-02",
+            "Latest release: v3.12.0 (2027-01-01)",
+            "Install: go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest",
+            "Overview: Nuclei is a modern, high-performance vulnerability scanner that leverages simple YAML-based templates. It empowers you to design custom vulnerability detection scenarios that mimic real-world conditions, leading to…",
+            "Feature: Simple YAML format for creating and customizing vulnerability templates.",
+            "Feature: Contributed by thousands of security professionals to tackle trending vulnerabilities."
+          ],
+          "score": 5.83
+        },
+        {
+          "id": "ccxt/ccxt-2027-01-02",
+          "name": "ccxt/ccxt",
+          "tier": "impractical",
+          "date": "2027-01-02",
+          "background": "A unified trading API with more than 100 crypto exchanges and prediction markets in JavaScript / TypeScript / Python / C# / PHP / Go / Java / Rust.",
+          "problem_solved": "Repeating the same small steps between apps and wanting a dependable way to hand them off. Related topics: altcoin, api, arbitrage.",
+          "install_ease": "Moderate",
+          "install_note": "Needs Python; follow the README and use a virtual environment so the install stays contained.",
+          "github_url": "https://github.com/ccxt/ccxt",
+          "readme_url": "https://github.com/ccxt/ccxt#readme",
+          "download_url": "https://github.com/ccxt/ccxt/releases/latest",
+          "zip_url": "https://github.com/ccxt/ccxt/archive/refs/heads/master.zip",
+          "source_video_url": "",
+          "topics": [
+            "altcoin",
+            "api",
+            "arbitrage",
+            "bitcoin",
+            "bot",
+            "btc",
+            "crypto",
+            "cryptocurrencies",
+            "cryptocurrency",
+            "eth",
+            "ethereum",
+            "exchange",
+            "invest",
+            "library",
+            "market-data",
+            "memecoin",
+            "strategy",
+            "trade",
+            "trading"
+          ],
+          "language": "Python",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 45472,
+            "trendingRank": 20,
+            "starsToday": 13
+          },
+          "why": "Trending #20 today · 13 stars today",
+          "verdict": "On GitHub Trending today at #20, picking up 13 new stars so far. Python, MIT licence, 912 open issues.",
+          "evidence": [
+            "Language: Python",
+            "Licence: MIT",
+            "Stars: 45,472 · Forks: 9,108",
+            "Topics: altcoin, api, arbitrage, bitcoin, bot, btc",
+            "Open issues: 912",
+            "Activity: created 2017-05-14 · last push 2027-01-01",
+            "Latest release: v4.6.0 (2026-12-29)",
+            "Overview: A crypto trading API with more than 100 exchanges and prediction markets in JavaScript / TypeScript / Python / C# / PHP / Go / Java / Rust.",
+            "Feature: Freqtrade – leading opensource cryptocurrency algorithmic trading software!",
+            "Feature: OctoBot – cryptocurrency trading bot with an advanced web interface."
+          ],
+          "score": 5.74
         },
         {
           "id": "koodo-reader/koodo-reader-2027-01-02",
@@ -464,73 +636,119 @@
             "github-search"
           ],
           "signals": {
-            "stars": 29426,
-            "trendingRank": 19,
+            "stars": 29435,
+            "trendingRank": 22,
             "starsToday": 47
           },
-          "why": "Trending #19 today · 47 stars today",
-          "verdict": "On GitHub Trending today at #19, picking up 47 new stars so far. JavaScript, AGPL-3.0 licence, 276 open issues.",
+          "why": "Trending #22 today · 47 stars today",
+          "verdict": "On GitHub Trending today at #22, picking up 47 new stars so far. JavaScript, AGPL-3.0 licence, 276 open issues.",
           "evidence": [
             "Language: JavaScript",
             "Licence: AGPL-3.0",
-            "Stars: 29,426 · Forks: 2,202",
+            "Stars: 29,435 · Forks: 2,202",
             "Topics: book, cb7, cbr, cbt, cbz, comic",
             "Open issues: 276",
             "Activity: created 2020-03-05 · last push 2027-01-02",
-            "Latest release: v2.5.2 (2027-01-01)"
+            "Latest release: v2.5.2 (2027-01-01)",
+            "Overview: Book list Book display List mode Cover mode Reader menu Dark mode",
+            "Feature: DRM-free Mobipocket (.mobi) and Kindle (.azw3, .azw)",
+            "Feature: Comic book archive (.cbr, .cbz, .cbt, .cb7)"
           ],
-          "score": 5.67
+          "score": 5.37
         },
         {
-          "id": "bitwarden/clients-2027-01-02",
-          "name": "bitwarden/clients",
-          "tier": "try-today",
+          "id": "ruby/ruby-2027-01-02",
+          "name": "ruby/ruby",
+          "tier": "impractical",
           "date": "2027-01-02",
-          "background": "Bitwarden client apps (web, browser extension, desktop, and cli).",
-          "problem_solved": "A focused project with one clear idea; check whether it fits your own routine. Related topics: angular, bitwarden, browser-extension.",
-          "install_ease": "Easy",
-          "install_note": "Install it from the browser add-on store, or load the unpacked build from the repo.",
-          "github_url": "https://github.com/bitwarden/clients",
-          "readme_url": "https://github.com/bitwarden/clients#readme",
-          "download_url": "https://github.com/bitwarden/clients/releases/latest",
-          "zip_url": "https://github.com/bitwarden/clients/archive/refs/heads/main.zip",
+          "background": "The Ruby Programming Language.",
+          "problem_solved": "For a complete list of ways to install Ruby, including using third-party tools like rvm, see:.",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/ruby/ruby",
+          "readme_url": "https://github.com/ruby/ruby#readme",
+          "download_url": "https://github.com/ruby/ruby/releases/latest",
+          "zip_url": "https://github.com/ruby/ruby/archive/refs/heads/master.zip",
           "source_video_url": "",
           "topics": [
-            "angular",
-            "bitwarden",
-            "browser-extension",
-            "chrome",
-            "cli",
-            "desktop",
-            "electron",
-            "firefox",
-            "javascript",
-            "nodejs",
-            "safari",
-            "typescript",
-            "webextension"
+            "c",
+            "jit",
+            "language",
+            "object-oriented",
+            "programming-language",
+            "ruby",
+            "ruby-language",
+            "rust"
           ],
-          "language": "TypeScript",
+          "language": "Ruby",
           "sources": [
             "trending",
             "github-search"
           ],
           "signals": {
-            "stars": 14598,
-            "trendingRank": 22,
-            "starsToday": 12
+            "stars": 23955,
+            "trendingRank": 24,
+            "starsToday": 6,
+            "homebrewInstalls": 122257
           },
-          "why": "Trending #22 today · 12 stars today",
-          "verdict": "On GitHub Trending today at #22, picking up 12 new stars so far. TypeScript, 1810 open issues.",
+          "why": "Trending #24 today · 6 stars today · 122.3k installs / 30d",
+          "verdict": "On GitHub Trending today at #24, picking up 6 new stars so far. Ruby, 960 open issues.",
           "evidence": [
-            "Language: TypeScript",
-            "Stars: 14,598 · Forks: 2,379",
-            "Topics: angular, bitwarden, browser-extension, chrome, cli, desktop",
-            "Open issues: 1810",
-            "Activity: created 2016-03-09 · last push 2027-01-01",
-            "Latest release: web-v2026.11.6 (2026-12-29)"
+            "Language: Ruby",
+            "Stars: 23,955 · Forks: 5,767",
+            "Topics: c, jit, language, object-oriented, programming-language, ruby",
+            "Open issues: 960",
+            "Activity: created 2010-02-27 · last push 2027-01-02",
+            "Latest release: v4.1.0 (2026-12-25)",
+            "Feature: Normal Object-oriented Features (e.g. class, method calls)",
+            "Feature: Advanced Object-oriented Features (e.g. mix-in, singleton-method)"
           ],
-          "score": 5
+          "score": 5.01
+        },
+        {
+          "id": "cloud-hypervisor/cloud-hypervisor-2027-01-02",
+          "name": "cloud-hypervisor/cloud-hypervisor",
+          "tier": "intellectually-interesting",
+          "date": "2027-01-02",
+          "background": "A Virtual Machine Monitor for modern Cloud workloads. Features include CPU, memory and device hotplug, support for running Windows and Linux guests, device offload with vhost-user and a minimal compact footprint. Written in Rust with a strong focus on security.",
+          "problem_solved": "Checking your own setup for weak spots without turning it into a full-time security job. Related topics: cloud-workloads, kvm, rust-vmm.",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/cloud-hypervisor/cloud-hypervisor",
+          "readme_url": "https://github.com/cloud-hypervisor/cloud-hypervisor#readme",
+          "download_url": "https://github.com/cloud-hypervisor/cloud-hypervisor/releases/latest",
+          "zip_url": "https://github.com/cloud-hypervisor/cloud-hypervisor/archive/refs/heads/main.zip",
+          "source_video_url": "",
+          "topics": [
+            "cloud-workloads",
+            "kvm",
+            "rust-vmm",
+            "virtualization"
+          ],
+          "language": "Rust",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 6722,
+            "trendingRank": 21,
+            "starsToday": 0
+          },
+          "why": "Trending #21 today",
+          "verdict": "On GitHub Trending today at #21. Rust, 187 open issues.",
+          "evidence": [
+            "Language: Rust",
+            "Stars: 6,722 · Forks: 920",
+            "Topics: cloud-workloads, kvm, rust-vmm, virtualization",
+            "Open issues: 187",
+            "Activity: created 2019-04-30 · last push 2027-01-01",
+            "Latest release: v55.0 (2026-11-19)",
+            "Overview: Cloud Hypervisor is an open source Virtual Machine Monitor (VMM) that runs on top of the KVM hypervisor and the Microsoft Hypervisor (MSHV).",
+            "Feature: Provide kernel \\[+ cmdline\\]\\ [+ initrd\\]",
+            "Feature: The API (including command line options) will not be removed or changed in a"
+          ],
+          "score": 4.74
         },
         {
           "id": "offhive/nectarlink-2027-01-02",
@@ -538,7 +756,7 @@
           "tier": "intellectually-interesting",
           "date": "2027-01-02",
           "background": "Your Android phone and your PC, working as one. Windows, Mac and Linux. Local-first, end-to-end encrypted, no account.",
-          "problem_solved": "Checking your own setup for weak spots without turning it into a full-time security job. Related topics: android, jetpack-compose, kde-connect-features.",
+          "problem_solved": "Notifications on the PC, with replies, actions, Live Updates (progress,.",
           "install_ease": "Moderate",
           "install_note": "Start with the project website linked from the repo, then check its install steps.",
           "github_url": "https://github.com/offhive/nectarlink",
@@ -564,18 +782,21 @@
             "github-search"
           ],
           "signals": {
-            "stars": 11737
+            "stars": 11759
           },
-          "why": "Active · 11.7k stars",
-          "verdict": "Steady and active: 11.7k stars. Rust, GPL-3.0 licence, 79 open issues.",
+          "why": "Active · 11.8k stars",
+          "verdict": "Steady and active: 11.8k stars. Rust, GPL-3.0 licence, 85 open issues.",
           "evidence": [
             "Language: Rust",
             "Licence: GPL-3.0",
-            "Stars: 11,737 · Forks: 899",
+            "Stars: 11,759 · Forks: 901",
             "Topics: android, jetpack-compose, kde-connect-features, kotlin, linux, localsend",
-            "Open issues: 79",
+            "Open issues: 85",
             "Activity: created 2026-10-04 · last push 2027-01-02",
-            "Latest release: v0.1.8 (2026-12-31)"
+            "Latest release: v0.1.8 (2026-12-31)",
+            "Overview: Your Android phone and your PC, working as one.",
+            "Feature: Notifications on the PC, with replies, actions, Live Updates (progress,",
+            "Feature: Messages: SMS and MMS conversations plus chats from RCS, WhatsApp,"
           ],
           "score": 4.57
         },
@@ -585,7 +806,7 @@
           "tier": "intellectually-interesting",
           "date": "2027-01-02",
           "background": "winc is a desktop editor built with Rust and CPUI, our own UI toolkit. It starts in about a tenth of a second, stays light with large files open, and responds to every keystroke and scroll at once.",
-          "problem_solved": "Working on code, tooling, or a new language without adding another fragile layer to the stack. Related topics: cpui, editor, git.",
+          "problem_solved": "Winc is pronounced /wɪŋk/, like wink.",
           "install_ease": "Moderate",
           "install_note": "Look for a prebuilt binary first; otherwise expect a cargo build and a terminal.",
           "github_url": "https://github.com/DEEIX-AI/Winc",
@@ -606,18 +827,78 @@
             "github-search"
           ],
           "signals": {
-            "stars": 10576
+            "stars": 10640
           },
           "why": "Active · 10.6k stars",
-          "verdict": "Steady and active: 10.6k stars. Rust, GPL-3.0 licence, 116 open issues.",
+          "verdict": "Steady and active: 10.6k stars. Rust, GPL-3.0 licence, 127 open issues.",
           "evidence": [
             "Language: Rust",
             "Licence: GPL-3.0",
-            "Stars: 10,576 · Forks: 769",
+            "Stars: 10,640 · Forks: 776",
             "Topics: cpui, editor, git, ide, rust, terminal",
-            "Open issues: 116",
+            "Open issues: 127",
             "Activity: created 2026-11-04 · last push 2027-01-02",
-            "Latest release: v0.4.408 (2027-01-01)"
+            "Latest release: v0.4.408 (2027-01-01)",
+            "Install: brew install --cask winc",
+            "Overview: A lighter, faster, more comfortable desktop editor.",
+            "Feature: Individuals: monthly on Afdian, or once with WeChat Pay",
+            "Feature: Companies: open to sponsorship and partnerships; please say what you have in mind when you write"
+          ],
+          "score": 4.53
+        },
+        {
+          "id": "physicsdolphin/nv-uefi-unlocker-2027-01-02",
+          "name": "physicsdolphin/nv-uefi-unlocker",
+          "tier": "intellectually-interesting",
+          "date": "2027-01-02",
+          "background": "UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -> FWSEC/WPR2 -> signed Booter -> general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 & GTX 16 10 Series.",
+          "problem_solved": "A focused project with one clear idea; check whether it fits your own routine. Related topics: ad10x, ada, ampere.",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/physicsdolphin/nv-uefi-unlocker",
+          "readme_url": "https://github.com/physicsdolphin/nv-uefi-unlocker#readme",
+          "download_url": "https://github.com/physicsdolphin/nv-uefi-unlocker/releases/latest",
+          "zip_url": "https://github.com/physicsdolphin/nv-uefi-unlocker/archive/refs/heads/main.zip",
+          "source_video_url": "",
+          "topics": [
+            "ad10x",
+            "ada",
+            "ampere",
+            "ga10x",
+            "gpc",
+            "gpu-unlock",
+            "linux",
+            "nv-uefi-unlocker",
+            "nvidia-gpu",
+            "pascal",
+            "rebar",
+            "tensor",
+            "tpc",
+            "tu10x",
+            "tu11x",
+            "turing",
+            "uefi",
+            "uefi-boot",
+            "windows"
+          ],
+          "language": "Rust",
+          "sources": [
+            "github-search"
+          ],
+          "signals": {
+            "stars": 10501
+          },
+          "why": "Active · 10.5k stars",
+          "verdict": "Steady and active: 10.5k stars. Rust, GPL-2.0 licence, 112 open issues.",
+          "evidence": [
+            "Language: Rust",
+            "Licence: GPL-2.0",
+            "Stars: 10,501 · Forks: 693",
+            "Topics: ad10x, ada, ampere, ga10x, gpc, gpu-unlock",
+            "Open issues: 112",
+            "Activity: created 2026-10-26 · last push 2027-01-02",
+            "Latest release: v2.2.1 (2026-12-07)",
+            "Feature: turing-unlock（nlzy）——Zagitta kmod"
           ],
           "score": 4.52
         },
@@ -647,16 +928,16 @@
             "github-search"
           ],
           "signals": {
-            "stars": 10376
+            "stars": 10380
           },
           "why": "Active · 10.4k stars",
-          "verdict": "Steady and active: 10.4k stars. Rust, Apache-2.0 licence, 1738 open issues.",
+          "verdict": "Steady and active: 10.4k stars. Rust, Apache-2.0 licence, 1734 open issues.",
           "evidence": [
             "Language: Rust",
             "Licence: Apache-2.0",
-            "Stars: 10,376 · Forks: 4,961",
+            "Stars: 10,380 · Forks: 4,961",
             "Topics: art, compositing, compositing-software, motion-graphics, rust",
-            "Open issues: 1738",
+            "Open issues: 1734",
             "Activity: created 2026-10-01 · last push 2027-01-02",
             "Latest release: v0.27.0 (2026-12-20)",
             "Install: brew install --cask effectcraft # the app",
@@ -699,74 +980,20 @@
             "github-search"
           ],
           "signals": {
-            "stars": 10255
+            "stars": 10301
           },
           "why": "Active · 10.3k stars",
           "verdict": "Steady and active: 10.3k stars. Python, MIT licence, 81 open issues.",
           "evidence": [
             "Language: Python",
             "Licence: MIT",
-            "Stars: 10,255 · Forks: 1,124",
+            "Stars: 10,301 · Forks: 1,125",
             "Topics: abliterated, cli, gguf, llm, local-ai, local-llm",
             "Open issues: 81",
             "Activity: created 2026-12-10 · last push 2026-12-28",
             "Overview: Your local model writes the answers inside the agent you already like. One command starts it through Ollama's official ollama launch.",
             "Feature: It reads your GPU, RAM and free disk, then picks the strongest uncensored model that fits, or tells you if the one you…",
             "Feature: It installs Ollama and the model, then builds my-ai with a context sized to your free memory (8K to 64K)."
-          ],
-          "score": 4.51
-        },
-        {
-          "id": "physicsdolphin/nv-uefi-unlocker-2027-01-02",
-          "name": "physicsdolphin/nv-uefi-unlocker",
-          "tier": "intellectually-interesting",
-          "date": "2027-01-02",
-          "background": "UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -> FWSEC/WPR2 -> signed Booter -> general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 & GTX 16 Series.",
-          "problem_solved": "A focused project with one clear idea; check whether it fits your own routine. Related topics: ad10x, ada, ampere.",
-          "install_ease": "Moderate",
-          "install_note": "Start with the project website linked from the repo, then check its install steps.",
-          "github_url": "https://github.com/physicsdolphin/nv-uefi-unlocker",
-          "readme_url": "https://github.com/physicsdolphin/nv-uefi-unlocker#readme",
-          "download_url": "https://github.com/physicsdolphin/nv-uefi-unlocker/releases/latest",
-          "zip_url": "https://github.com/physicsdolphin/nv-uefi-unlocker/archive/refs/heads/main.zip",
-          "source_video_url": "",
-          "topics": [
-            "ad10x",
-            "ada",
-            "ampere",
-            "ga10x",
-            "gpc",
-            "gpu-unlock",
-            "linux",
-            "nv-uefi-unlocker",
-            "nvidia-gpu",
-            "rebar",
-            "tensor",
-            "tpc",
-            "tu10x",
-            "tu11x",
-            "turing",
-            "uefi",
-            "uefi-boot",
-            "windows"
-          ],
-          "language": "Rust",
-          "sources": [
-            "github-search"
-          ],
-          "signals": {
-            "stars": 10125
-          },
-          "why": "Active · 10.1k stars",
-          "verdict": "Steady and active: 10.1k stars. Rust, GPL-2.0 licence, 105 open issues.",
-          "evidence": [
-            "Language: Rust",
-            "Licence: GPL-2.0",
-            "Stars: 10,125 · Forks: 670",
-            "Topics: ad10x, ada, ampere, ga10x, gpc, gpu-unlock",
-            "Open issues: 105",
-            "Activity: created 2026-10-26 · last push 2027-01-02",
-            "Latest release: v2.2.1 (2026-12-07)"
           ],
           "score": 4.51
         },
@@ -805,228 +1032,21 @@
             "github-search"
           ],
           "signals": {
-            "stars": 10035
+            "stars": 10041
           },
           "why": "Active · 10k stars",
-          "verdict": "Steady and active: 10k stars. Assembly, 94 open issues.",
+          "verdict": "Steady and active: 10k stars. Assembly, 93 open issues.",
           "evidence": [
             "Language: Assembly",
-            "Stars: 10,035 · Forks: 1,469",
+            "Stars: 10,041 · Forks: 1,469",
             "Topics: assembly, avx2, bare-metal, gpu, llm, machine-learning",
-            "Open issues: 94",
-            "Activity: created 2026-11-25 · last push 2027-01-01",
+            "Open issues: 93",
+            "Activity: created 2026-11-25 · last push 2027-01-02",
             "Overview: Flagship OS · Performance · Architecture · Quick Start · What Else Is in This Repo · Ecosystem · Contributing",
             "Feature: /effort off|low|high|xhigh · /think — Set native Qwen4 reasoning effort with live violet [THINK] streaming while…",
             "Feature: /reset — Factory reset: clears KV cache, chat log, theme, RAM-FS apps, and Web UI; restores HUD, chat focus,…"
           ],
           "score": 4.5
-        },
-        {
-          "id": "valentderah/totk-pc-recomp-2027-01-02",
-          "name": "valentderah/totk-pc-recomp",
-          "tier": "intellectually-interesting",
-          "date": "2027-01-02",
-          "background": "Static recompilation of The Legend of Zelda: Tears of the Kingdom to native Windows and Linux x86-64, with a Vulkan renderer. Game files not included.",
-          "problem_solved": "A focused project with one clear idea; check whether it fits your own routine. Related topics: game, linux, port.",
-          "install_ease": "Moderate",
-          "install_note": "Check the README for a prebuilt release first; building from source is the fallback.",
-          "github_url": "https://github.com/valentderah/totk-pc-recomp",
-          "readme_url": "https://github.com/valentderah/totk-pc-recomp#readme",
-          "download_url": "https://github.com/valentderah/totk-pc-recomp/releases/latest",
-          "zip_url": "https://github.com/valentderah/totk-pc-recomp/archive/refs/heads/main.zip",
-          "source_video_url": "",
-          "topics": [
-            "game",
-            "linux",
-            "port",
-            "recompilation",
-            "windows"
-          ],
-          "language": "C",
-          "sources": [
-            "github-search"
-          ],
-          "signals": {
-            "stars": 9637
-          },
-          "why": "Active · 9.6k stars",
-          "verdict": "Steady and active: 9.6k stars. C, MIT licence, 357 open issues.",
-          "evidence": [
-            "Language: C",
-            "Licence: MIT",
-            "Stars: 9,637 · Forks: 760",
-            "Topics: game, linux, port, recompilation, windows",
-            "Open issues: 357",
-            "Activity: created 2026-10-29 · last push 2026-12-31",
-            "Latest release: v0.6.0 (2026-12-31)"
-          ],
-          "score": 4.48
-        },
-        {
-          "id": "azakhary/humanoit-2027-01-02",
-          "name": "azakhary/humanoit",
-          "tier": "intellectually-interesting",
-          "date": "2027-01-02",
-          "background": "Open-source 3D character editor for body and face sculpting, strand-based hair grooming, garment design and animation.",
-          "problem_solved": "Turning a rough idea into something visual without opening a heavy design suite.",
-          "install_ease": "Moderate",
-          "install_note": "Start with the project website linked from the repo, then check its install steps.",
-          "github_url": "https://github.com/azakhary/humanoit",
-          "readme_url": "https://github.com/azakhary/humanoit#readme",
-          "download_url": "https://github.com/azakhary/humanoit/releases/latest",
-          "zip_url": "https://github.com/azakhary/humanoit/archive/refs/heads/main.zip",
-          "source_video_url": "",
-          "topics": [],
-          "language": "JavaScript",
-          "sources": [
-            "github-search"
-          ],
-          "signals": {
-            "stars": 9500
-          },
-          "why": "New on GitHub · 9.5k stars",
-          "verdict": "New on GitHub: 9.5k stars in its first 19 days. JavaScript, MIT licence, 21 open issues.",
-          "evidence": [
-            "Language: JavaScript",
-            "Licence: MIT",
-            "Stars: 9,500 · Forks: 1,389",
-            "Open issues: 21",
-            "Activity: created 2026-12-15 · last push 2027-01-01",
-            "Overview: Shape, dress and animate 3D characters in your browser."
-          ],
-          "score": 4.48
-        },
-        {
-          "id": "vercel-labs/ui-2027-01-02",
-          "name": "vercel-labs/ui",
-          "tier": "intellectually-interesting",
-          "date": "2027-01-02",
-          "background": "A library of behaviors for agents to build and drive the next generation of user interfaces.",
-          "problem_solved": "Keyboard navigation, focus, selection, dismissal, popups, drag and drop and the ARIA they need live in @ui-sdk/core, with adapters for React, Vue, Svelte, Solid, Web Components and Angular.",
-          "install_ease": "Moderate",
-          "install_note": "Start with the project website linked from the repo, then check its install steps.",
-          "github_url": "https://github.com/vercel-labs/ui",
-          "readme_url": "https://github.com/vercel-labs/ui#readme",
-          "download_url": "https://github.com/vercel-labs/ui/releases/latest",
-          "zip_url": "https://github.com/vercel-labs/ui/archive/refs/heads/main.zip",
-          "source_video_url": "",
-          "topics": [
-            "accessibility",
-            "agent",
-            "agents",
-            "ai",
-            "angular",
-            "aria",
-            "behaviors",
-            "component",
-            "component-library",
-            "headless",
-            "mcp",
-            "react",
-            "solid",
-            "svelte",
-            "vue",
-            "web-components",
-            "webmcp"
-          ],
-          "language": "TypeScript",
-          "sources": [
-            "github-search"
-          ],
-          "signals": {
-            "stars": 9398
-          },
-          "why": "Active · 9.4k stars",
-          "verdict": "Steady and active: 9.4k stars. TypeScript, Apache-2.0 licence, 269 open issues.",
-          "evidence": [
-            "Language: TypeScript",
-            "Licence: Apache-2.0",
-            "Stars: 9,398 · Forks: 367",
-            "Topics: accessibility, agent, agents, ai, angular, aria",
-            "Open issues: 269",
-            "Activity: created 2026-10-26 · last push 2027-01-02",
-            "Install: npx skills@latest add vercel-labs/ui --skill ui-sdk"
-          ],
-          "score": 4.47
-        },
-        {
-          "id": "anomalyco/bloodshot-2027-01-02",
-          "name": "anomalyco/bloodshot",
-          "tier": "intellectually-interesting",
-          "date": "2027-01-02",
-          "background": "A code-first film studio written in Blood.",
-          "problem_solved": "A focused project with one clear idea; check whether it fits your own routine.",
-          "install_ease": "Moderate",
-          "install_note": "Check the README for a prebuilt release first; building from source is the fallback.",
-          "github_url": "https://github.com/anomalyco/bloodshot",
-          "readme_url": "https://github.com/anomalyco/bloodshot#readme",
-          "download_url": "https://github.com/anomalyco/bloodshot/releases/latest",
-          "zip_url": "https://github.com/anomalyco/bloodshot/archive/refs/heads/dev.zip",
-          "source_video_url": "",
-          "topics": [],
-          "language": "C",
-          "sources": [
-            "github-search"
-          ],
-          "signals": {
-            "stars": 9321
-          },
-          "why": "New on GitHub · 9.3k stars",
-          "verdict": "New on GitHub: 9.3k stars in its first 9 days. C, MIT licence, 220 open issues.",
-          "evidence": [
-            "Language: C",
-            "Licence: MIT",
-            "Stars: 9,321 · Forks: 620",
-            "Open issues: 220",
-            "Activity: created 2026-12-25 · last push 2027-01-01",
-            "Latest release: v0.1.2 (2026-12-31)"
-          ],
-          "score": 4.47
-        },
-        {
-          "id": "ace-music/ace-music-v1-flash-2027-01-02",
-          "name": "ACE-Music/ACE-Music-V1-Flash",
-          "tier": "intellectually-interesting",
-          "date": "2027-01-02",
-          "background": "ACE Music V1 Flash: text to whole songs on your own computer, streamed faster than they play. A looped 2B language model, a DiT and an audio decoder for MLX, PyTorch/vLLM and C++.",
-          "problem_solved": "Playing and organizing music without a bloated player or a locked-down library. Related topics: llama-cpp, local-ai, looped-transformer.",
-          "install_ease": "Moderate",
-          "install_note": "Start with the project website linked from the repo, then check its install steps.",
-          "github_url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
-          "readme_url": "https://github.com/ACE-Music/ACE-Music-V1-Flash#readme",
-          "download_url": "https://github.com/ACE-Music/ACE-Music-V1-Flash/releases/latest",
-          "zip_url": "https://github.com/ACE-Music/ACE-Music-V1-Flash/archive/refs/heads/main.zip",
-          "source_video_url": "",
-          "topics": [
-            "llama-cpp",
-            "local-ai",
-            "looped-transformer",
-            "mlx",
-            "music-generation",
-            "song-generation",
-            "text-to-audio",
-            "text-to-music",
-            "vllm"
-          ],
-          "language": "JavaScript",
-          "sources": [
-            "github-search"
-          ],
-          "signals": {
-            "stars": 9263
-          },
-          "why": "Active · 9.3k stars",
-          "verdict": "Steady and active: 9.3k stars. JavaScript, Apache-2.0 licence, 71 open issues.",
-          "evidence": [
-            "Language: JavaScript",
-            "Licence: Apache-2.0",
-            "Stars: 9,263 · Forks: 543",
-            "Topics: llama-cpp, local-ai, looped-transformer, mlx, music-generation, song-generation",
-            "Open issues: 71",
-            "Activity: created 2026-12-11 · last push 2027-01-02",
-            "Latest release: v0.5.0 (2027-01-01)"
-          ],
-          "score": 4.47
         },
         {
           "id": "lymvista/deskdive-2027-01-02",
@@ -1069,20 +1089,83 @@
             "github-search"
           ],
           "signals": {
-            "stars": 7645
+            "stars": 7668
           },
-          "why": "New on GitHub · 7.6k stars",
-          "verdict": "New on GitHub: 7.6k stars in its first 19 days. Rust, Apache-2.0 licence, 37 open issues.",
+          "why": "New on GitHub · 7.7k stars",
+          "verdict": "New on GitHub: 7.7k stars in its first 19 days. Rust, Apache-2.0 licence, 40 open issues.",
           "evidence": [
             "Language: Rust",
             "Licence: Apache-2.0",
-            "Stars: 7,645 · Forks: 867",
+            "Stars: 7,668 · Forks: 868",
             "Topics: claude-code, codex, computer-use, computer-use-agent, deepseek, desktop-agent",
-            "Open issues: 37",
+            "Open issues: 40",
             "Activity: created 2026-12-15 · last push 2027-01-01",
-            "Latest release: v0.6.0-rc3 (2027-01-01)"
+            "Latest release: v0.6.0-rc3 (2027-01-01)",
+            "Install: cargo install --locked --git https://github.com/lymvista/DeskDive",
+            "Overview: Native Rust open-source alternative to OpenAI Skydive. Give the coding agent or model you already pay for desktop eyes and hands in one binary under 25 MiB.",
+            "Feature: No popup nagging, instant takeover. Moving your mouse, pressing a key, or running deskdive stop releases held keys and…",
+            "Feature: One native Rust binary under 25 MiB. Native builds for Linux (X11 and Wayland in one binary), macOS (Apple Silicon and…"
           ],
-          "score": 4.38
+          "score": 4.39
+        },
+        {
+          "id": "clickhouse/clickbench-2027-01-02",
+          "name": "ClickHouse/ClickBench",
+          "tier": "impractical",
+          "date": "2027-01-02",
+          "background": "ClickBench: a Benchmark For Analytical Databases.",
+          "problem_solved": "normalize the dataset to a \"common denominator\", so it can be loaded to most of the systems without a hassle.",
+          "install_ease": "Moderate",
+          "install_note": "Start with the project website linked from the repo, then check its install steps.",
+          "github_url": "https://github.com/ClickHouse/ClickBench",
+          "readme_url": "https://github.com/ClickHouse/ClickBench#readme",
+          "download_url": "https://github.com/ClickHouse/ClickBench/releases/latest",
+          "zip_url": "https://github.com/ClickHouse/ClickBench/archive/refs/heads/main.zip",
+          "source_video_url": "",
+          "topics": [
+            "analytics",
+            "aws",
+            "benchmark",
+            "big-data",
+            "bigquery",
+            "chdb",
+            "clickhouse",
+            "databases",
+            "datafusion",
+            "datalake",
+            "doris",
+            "duckdb",
+            "iceberg",
+            "lakehouse",
+            "olap",
+            "parquet",
+            "rust",
+            "snowflake",
+            "sql"
+          ],
+          "language": "Shell",
+          "sources": [
+            "trending",
+            "github-search"
+          ],
+          "signals": {
+            "stars": 1205,
+            "trendingRank": 19,
+            "starsToday": 0
+          },
+          "why": "Trending #19 today",
+          "verdict": "On GitHub Trending today at #19. Shell, 48 open issues.",
+          "evidence": [
+            "Language: Shell",
+            "Stars: 1,205 · Forks: 368",
+            "Topics: analytics, aws, benchmark, big-data, bigquery, chdb",
+            "Open issues: 48",
+            "Activity: created 2022-07-11 · last push 2027-01-02",
+            "Overview: The main goals of this benchmark are:",
+            "Feature: modern and historical self-managed OLAP DBMS,",
+            "Feature: traditional OLTP DBMS (for comparison baseline),"
+          ],
+          "score": 4.19
         },
         {
           "id": "disposable-email-domains/disposable-email-domains-2027-01-02",
@@ -1113,16 +1196,16 @@
             "github-search"
           ],
           "signals": {
-            "stars": 6033,
-            "hnPoints": 62,
-            "hnComments": 46,
-            "hnAgeHours": 16
+            "stars": 6039,
+            "hnPoints": 65,
+            "hnComments": 47,
+            "hnAgeHours": 20
           },
-          "why": "62 pts on HN · 16h ago",
-          "verdict": "Getting attention on Hacker News: 62 points, 46 comments. Python, 65 open issues.",
+          "why": "65 pts on HN · 20h ago",
+          "verdict": "Getting attention on Hacker News: 65 points, 47 comments. Python, 65 open issues.",
           "evidence": [
             "Language: Python",
-            "Stars: 6,033 · Forks: 948",
+            "Stars: 6,039 · Forks: 948",
             "Topics: blocklist, disposable, domain, email, filter, hacktoberfest",
             "Open issues: 65",
             "Activity: created 2014-09-02 · last push 2027-01-02",
@@ -1130,7 +1213,7 @@
             "Feature: 1/9/25 Enabled GitHub sponsorhip for this work. Everybody can do it, but currently only one person does it. Send them…",
             "Feature: 2/11/21 We created a github org account and transferred the repository to it."
           ],
-          "score": 4.1
+          "score": 4.11
         },
         {
           "id": "pyckamil/skyfall-2027-01-02",
@@ -1163,18 +1246,21 @@
             "github-search"
           ],
           "signals": {
-            "stars": 3479
+            "stars": 3485
           },
           "why": "New on GitHub · 3.5k stars",
-          "verdict": "New on GitHub: 3.5k stars in its first 15 days. Swift, MIT licence, 51 open issues.",
+          "verdict": "New on GitHub: 3.5k stars in its first 15 days. Swift, MIT licence, 50 open issues.",
           "evidence": [
             "Language: Swift",
             "Licence: MIT",
-            "Stars: 3,479 · Forks: 283",
+            "Stars: 3,485 · Forks: 284",
             "Topics: ai, apple-silicon, computer-use, desktop-automation, litert-lm, neural",
-            "Open issues: 51",
-            "Activity: created 2026-12-19 · last push 2027-01-01",
-            "Latest release: v0.4.1 (2026-12-28)"
+            "Open issues: 50",
+            "Activity: created 2026-12-19 · last push 2027-01-02",
+            "Latest release: v0.4.1 (2026-12-28)",
+            "Overview: A local-first computer-use agent for macOS. Tell your Mac what to do. Skyfall reads the screen, plans locally, and shows you the next action.",
+            "Feature: Run planning and screen understanding through models installed on this Mac;",
+            "Feature: Keep screen frames, prompts, transcripts and action logs on the Mac."
           ],
           "score": 4.04
         },
@@ -1203,18 +1289,21 @@
             "github-search"
           ],
           "signals": {
-            "stars": 2828
+            "stars": 2838
           },
           "why": "New on GitHub · 2.8k stars",
-          "verdict": "New on GitHub: 2.8k stars in its first 18 days. C, MIT licence, 14 open issues.",
+          "verdict": "New on GitHub: 2.8k stars in its first 18 days. C, MIT licence, 18 open issues.",
           "evidence": [
             "Language: C",
             "Licence: MIT",
-            "Stars: 2,828 · Forks: 182",
+            "Stars: 2,838 · Forks: 183",
             "Topics: diy-electronics, macos, raspberry-pi, tinkering",
-            "Open issues: 14",
+            "Open issues: 18",
             "Activity: created 2026-12-16 · last push 2027-01-01",
-            "Latest release: v0.2.0 (2027-01-01)"
+            "Latest release: v0.2.0 (2027-01-01)",
+            "Overview: macOS on a Raspberry Pi. The Mac desktop you know, on a computer that fits in your hand.",
+            "Feature: macOS updates. Each Pectin kernel fits one macOS release, so the Pi may not start after an update.",
+            "Feature: FileVault. Leave it off, or the Pi won’t start again."
           ],
           "score": 3.95
         },
@@ -1224,7 +1313,7 @@
           "tier": "impractical",
           "date": "2027-01-02",
           "background": "Open-source physics engine for AI agents, starting in Blender. Cloth, soft bodies, rigid bodies, fracture and destruction, smoke, fire, liquid, particles and hair (preview). Keep your Blender scene and press Bake, or write it in Python.",
-          "problem_solved": "Making sense of fast-moving AI tools without buying into every demo or locking work into a closed platform. Related topics: blender, blender-addon, game-development.",
+          "problem_solved": "Smoke and fire. Attach fuel to a moving object, time a burst.",
           "install_ease": "Moderate",
           "install_note": "Check the README for a prebuilt release first; building from source is the fallback.",
           "github_url": "https://github.com/voyager-so/physika",
@@ -1251,19 +1340,22 @@
             "github-search"
           ],
           "signals": {
-            "stars": 1116
+            "stars": 1146
           },
           "why": "New on GitHub · 1.1k stars",
           "verdict": "New on GitHub: 1.1k stars in its first 18 days. C++, 4 open issues.",
           "evidence": [
             "Language: C++",
-            "Stars: 1,116 · Forks: 78",
+            "Stars: 1,146 · Forks: 81",
             "Topics: blender, blender-addon, game-development, gamedev, jolt-physics, physics",
             "Open issues: 4",
             "Activity: created 2026-12-16 · last push 2027-01-02",
-            "Latest release: v0.6.0 (2027-01-02)"
+            "Latest release: v0.6.0 (2027-01-02)",
+            "Overview: The free, open-source physics engine for AI agents, starting in Blender.",
+            "Feature: Smoke and fire. Attach fuel to a moving object, time a burst",
+            "Feature: Water in plain Python. Drop a box into water and let pressure push it back."
           ],
-          "score": 3.36
+          "score": 3.38
         }
       ]
     },
