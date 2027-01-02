@@ -410,8 +410,20 @@
   }
 
   function differs(before, after) {
-    return Object.keys(before).concat(Object.keys(after)).some(function (key) {
-      return before[key] !== after[key];
+    var seen = {};
+    var keys = Object.keys(before).concat(Object.keys(after)).filter(function (key) {
+      if (seen[key]) return false;
+      seen[key] = true;
+      return true;
+    });
+    return keys.some(function (key) {
+      var a = before[key];
+      var b = after[key];
+      if (a === b) return false;
+      if (a && b && typeof a === 'object' && typeof b === 'object') {
+        return JSON.stringify(a) !== JSON.stringify(b);
+      }
+      return true;
     });
   }
 

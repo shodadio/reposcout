@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Run tests
+        run: node --test
+
       - name: Generate today's RepoDigest JSON
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

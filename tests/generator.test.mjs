@@ -15,7 +15,8 @@ import {
   matchHomebrewFormula,
   homebrewInstallsFromFormula,
   applyHomebrewSignal,
-  readmeDetailsFromText
+  readmeDetailsFromText,
+  readHistory
 } from '../scripts/generate-digest.mjs';
 
 const baseItem = {
@@ -213,4 +214,25 @@ test('readme details pull a specific overview, why line and feature bullets', fu
   assert.equal(sparse.install, 'brew install tool');
   assert.equal(sparse.summary, '');
   assert.equal(sparse.features.length, 0);
+});
+
+test('readHistory loads a saved archive and cleans its titles', async function () {
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { mkdtemp, writeFile } = await import('node:fs/promises');
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repodigest-history-'));
+  const file = path.join(dir, 'history.json');
+  await writeFile(file, JSON.stringify({
+    featured: { 'acme/tool': '2026-12-20' },
+    archive: [
+      { digest_date: '2026-12-20', title: '  Older   edition  ', repos: [{ name: 'acme/tool' }] },
+      { digest_date: 'bad', title: 'Bad', repos: [] }
+    ]
+  }), 'utf8');
+
+  const history = await readHistory(file);
+  assert.equal(history.featured['acme/tool'], '2026-12-20');
+  assert.equal(history.archive.length, 1);
+  assert.equal(history.archive[0].title, 'Older edition');
+  assert.equal(history.archive[0].repos.length, 1);
 });

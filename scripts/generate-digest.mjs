@@ -127,6 +127,10 @@ function daysBetween(from, to) {
   return Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000);
 }
 
+function cleanText(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim();
+}
+
 function cleanDescription(value) {
   return String(value || '')
     .replace(/<[^>]*>/g, ' ')
@@ -918,7 +922,7 @@ async function evidenceFor(candidate, token) {
 }
 
 /* History file keeps the featured map plus a rolling archive of recent digests. */
-async function readHistory(file) {
+export async function readHistory(file) {
   const empty = { featured: {}, archive: [] };
   let raw;
   try {
